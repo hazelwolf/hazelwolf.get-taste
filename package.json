@@ -1,0 +1,22 @@
+{
+  "name": "hazelwolf-wayfarer-examples",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Wayfarer Trip Planner — React web app (port 3000) and React Native Expo mobile app (port 8081) sharing a single swappable tokens file.",
+  "workspaces": [
+    "examples/shared",
+    "examples/web",
+    "examples/mobile"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail -n WEB,MOBILE -c cyan,magenta \"npm run dev:web\" \"npm run dev:mobile\"",
+    "dev:web": "npm --workspace=@wayfarer/web run dev",
+    "dev:mobile": "npm --workspace=@wayfarer/mobile run dev",
+    "build:web": "npm --workspace=@wayfarer/web run build",
+    "typecheck": "npm --workspace=@wayfarer/web run typecheck && npm --workspace=@wayfarer/mobile run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "typescript": "^5.8.2"
+  }
+}

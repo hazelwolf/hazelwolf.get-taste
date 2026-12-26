@@ -1,0 +1,15 @@
+studio/.venv/
+**/__pycache__/
+*.pyc
+.env
+studio/data/gallery.json
+studio/data/prototypes/*
+!studio/data/prototypes/.gitkeep
+studio/data/media/*
+!studio/data/media/.gitkeep
+node_modules/
+examples/*/dist/
+examples/*/.expo/
+examples/*/web-build/
+.DS_Store
+design.zip

@@ -1,0 +1,25 @@
+{
+  "name": "@wayfarer/web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port ${WEB_PORT:-3000} --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port ${WEB_PORT:-3000}",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@wayfarer/shared": "*",
+    "lucide-react": "^1.95.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.1",
+    "@types/react-dom": "^19.1.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^5.8.2",
+    "vite": "^8.4.5"
+  }
+}

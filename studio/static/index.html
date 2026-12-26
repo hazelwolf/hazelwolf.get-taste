@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en" data-theme="alpine-alpenglow">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HazelWolf Taste Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Space+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="ico ico-lg" viewBox="0 0 24 24">
+            <path d="M12 3v3m0 12v3M4.93 7.93l2.12 2.12m9.9 3.9 2.12 2.12M3 15h18M7 15a5 5 0 0 1 10 0"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">HazelWolf Taste Studio</div>
+          <div class="brand-sub">Google ADK · Ollama · Inspiration Gallery</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="control-group" title="Active HazelWolf theme">
+          <span class="control-label">Theme</span>
+          <select id="themeSelect" class="control-select" aria-label="Theme"></select>
+        </div>
+
+        <div class="control-group" title="Local Ollama model">
+          <span id="ollamaDot" class="status-dot" aria-hidden="true"></span>
+          <select id="modelSelect" class="control-select" aria-label="Ollama model"></select>
+          <span id="modelCaps" class="cap-badges"></span>
+        </div>
+
+        <button id="openSaveBtn" class="btn btn-primary" type="button">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Save Reference
+        </button>
+
+        <button id="newChatBtn" class="btn" type="button">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5"/></svg>
+          New Chat
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Left: Inspiration Gallery -->
+      <section class="gallery-pane" aria-label="Inspiration gallery">
+        <div class="gallery-toolbar">
+          <div class="filter-pills" id="filterPills">
+            <button class="pill-btn active" data-filter="all" type="button">All</button>
+            <button class="pill-btn" data-filter="theme" type="button">Built-in Themes</button>
+            <button class="pill-btn" data-filter="prototype" type="button">Prototypes</button>
+            <button class="pill-btn" data-filter="website" type="button">Websites</button>
+            <button class="pill-btn" data-filter="design" type="button">Designs</button>
+          </div>
+
+          <div class="search-wrap">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="searchInput" class="search-input" type="search" placeholder="Search gallery…">
+          </div>
+        </div>
+
+        <div class="gallery-scroll">
+          <div id="galleryGrid" class="gallery-grid"></div>
+        </div>
+      </section>
+
+      <!-- Right: ADK + Ollama Chatbot -->
+      <aside class="chat-pane" aria-label="Design chatbot">
+        <div class="chat-header">
+          <div>
+            <div class="chat-header-title">Design Assistant</div>
+            <div id="chatSub" class="chat-header-sub">Powered by Google ADK + ollama_chat</div>
+          </div>
+          <span id="galleryCountBadge" class="cap-badge">0 saved</span>
+        </div>
+
+        <div id="offlineBanner" class="offline-banner hidden"></div>
+
+        <div id="chatMessages" class="chat-messages">
+          <div class="msg assistant">
+            <div class="msg-bubble">
+              <p>Ready to design with your HazelWolf Taste themes.</p>
+              <p>Ask me to <strong>build an HTML prototype</strong>, <strong>save a website URL</strong> into the gallery, or pin any card with <strong>Work On Top</strong> so I can iterate on it directly.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-prompts">
+          <button class="prompt-chip" type="button" data-prompt="Build an Alpine Summit SaaS landing page prototype with a hero, 3 feature cards, and pricing.">Alpine Summit landing</button>
+          <button class="prompt-chip" type="button" data-prompt="Save https://linear.app as a website reference with notes on dark contrast and typography.">Save linear.app</button>
+          <button class="prompt-chip" type="button" data-prompt="Create a dashboard prototype inspired by my pinned reference(s).">Build from pinned</button>
+        </div>
+
+        <div id="pinnedBar" class="pinned-bar hidden">
+          <div id="pinnedChips" class="pinned-chips"></div>
+          <div id="visionHint" class="vision-hint"></div>
+        </div>
+
+        <div class="composer-wrap">
+          <form id="chatForm" class="composer">
+            <textarea id="chatInput" rows="1" placeholder="Ask Qwen to build a prototype or save a reference… (Enter to send)"></textarea>
+            <button id="sendBtn" class="send-btn" type="submit" title="Send message" aria-label="Send message">
+              <svg class="ico" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </form>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Save Reference Modal -->
+  <div id="saveModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div id="saveModalTitle" class="modal-title">Save Inspiration Reference</div>
+        <button class="btn btn-icon" type="button" data-close="saveModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button class="pill-btn active" type="button" data-savetab="website">Website URL</button>
+          <button class="pill-btn" type="button" data-savetab="upload">Design Image</button>
+        </div>
+
+        <form id="websiteForm">
+          <div class="field">
+            <label for="webUrl">Website URL *</label>
+            <input id="webUrl" type="url" placeholder="https://example.com" required>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="webTitle">Title (optional)</label>
+            <input id="webTitle" type="text" placeholder="Auto-detected from page title">
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="webNotes">Notes</label>
+            <textarea id="webNotes" rows="3" placeholder="What layout, spacing, or palette do you like?"></textarea>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="webTags">Tags (comma-separated)</label>
+            <input id="webTags" type="text" placeholder="landing, glass, typography">
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="webTheme">Related HazelWolf Theme</label>
+            <select id="webTheme"></select>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+            <button class="btn" type="button" data-close="saveModal">Cancel</button>
+            <button id="webSubmitBtn" class="btn btn-primary" type="submit">Capture &amp; Save</button>
+          </div>
+        </form>
+
+        <form id="uploadForm" class="hidden">
+          <div id="dropZone" class="drop-zone">
+            <input id="uploadFile" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,image/*" hidden>
+            <div id="dropLabel">Drop a PNG, JPG, WebP, GIF, or SVG here, or click to choose.</div>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="upTitle">Title</label>
+            <input id="upTitle" type="text" placeholder="e.g. Hero layout inspiration">
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="upSource">Source URL (optional)</label>
+            <input id="upSource" type="url" placeholder="https://...">
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="upNotes">Notes</label>
+            <textarea id="upNotes" rows="2" placeholder="What should the agent borrow from this image?"></textarea>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="upTags">Tags (comma-separated)</label>
+            <input id="upTags" type="text" placeholder="dashboard, card, hero">
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="upTheme">Related HazelWolf Theme</label>
+            <select id="upTheme"></select>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+            <button class="btn" type="button" data-close="saveModal">Cancel</button>
+            <button id="upSubmitBtn" class="btn btn-primary" type="submit">Upload &amp; Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Reference Modal -->
+  <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div id="editModalTitle" class="modal-title">Edit Gallery Item</div>
+        <button class="btn btn-icon" type="button" data-close="editModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="editForm">
+          <input id="editId" type="hidden">
+          <div class="field">
+            <label for="editTitle">Title</label>
+            <input id="editTitle" type="text" required>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="editNotes">Notes</label>
+            <textarea id="editNotes" rows="4"></textarea>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="editTags">Tags (comma-separated)</label>
+            <input id="editTags" type="text">
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="editTheme">Related HazelWolf Theme</label>
+            <select id="editTheme"></select>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+            <button class="btn" type="button" data-close="editModal">Cancel</button>
+            <button class="btn btn-primary" type="submit">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="previewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div id="previewTitle" class="modal-title">Preview</div>
+          <div id="previewMeta" class="chat-header-sub"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button id="previewPinBtn" class="btn btn-sm" type="button">Work On Top</button>
+          <button class="btn btn-icon" type="button" data-close="previewModal" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="previewToolbar" class="preview-toolbar hidden">
+          <div class="filter-pills">
+            <button id="viewLiveBtn" class="pill-btn active" type="button">Live Preview</button>
+            <button id="viewCodeBtn" class="pill-btn" type="button">HTML Code</button>
+            <button id="toggleMobileBtn" class="pill-btn" type="button">Desktop</button>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button id="copyCodeBtn" class="btn btn-sm" type="button">Copy HTML</button>
+            <button id="downloadCodeBtn" class="btn btn-sm" type="button">Download</button>
+          </div>
+        </div>
+        <div id="previewStage" class="preview-stage"></div>
+        <pre id="previewCode" class="code-view hidden"></pre>
+        <div id="previewDetails" style="font-size:12.5px;color:var(--text-dim)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
