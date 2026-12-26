@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useMobile } from '../context/MobileContext';
-import { RNButton, RNInput } from '../components/UI';
 import { Icon } from '../components/Icons';
+import { RNButton, RNInput } from '../components/UI';
+import { useMobile } from '../context/MobileContext';
 
 export const SignInScreen: React.FC = () => {
   const { tokens, signIn, goBack, showToast } = useMobile();
@@ -37,17 +38,34 @@ export const SignInScreen: React.FC = () => {
       </Pressable>
 
       <View style={{ marginTop: s.lg, alignItems: 'center', gap: s.xs }}>
-        <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 16,
+            backgroundColor: c.accent,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <Icon name="compass" size={26} color={c.accentInk} />
         </View>
         <Text style={{ fontSize: tokens.fonts.sizes.xl, fontWeight: tokens.fonts.weights.bold, color: c.text }}>
           Sign in to Wayfarer
         </Text>
-        <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }}>Sync your saved trips &amp; itineraries</Text>
+        <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }}>
+          Sync your saved trips &amp; itineraries
+        </Text>
       </View>
 
       <View style={{ gap: s.sm }}>
-        <RNInput label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+        <RNInput
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
         <RNInput label="Password" value={password} onChangeText={setPassword} password error={error} />
         <RNButton title="Sign In" size="lg" fullWidth loading={loading} onPress={onSubmit} />
       </View>

@@ -1,7 +1,8 @@
-import React, { useRef, useState } from 'react';
-import { FlatList, Image, Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
-import { useMobile } from '../context/MobileContext';
+import type React from 'react';
+import { useRef, useState } from 'react';
+import { FlatList, Image, type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 import { RNButton } from '../components/UI';
+import { useMobile } from '../context/MobileContext';
 
 const SLIDES = [
   {
@@ -52,7 +53,12 @@ export const OnboardingScreen: React.FC = () => {
       <View style={{ position: 'absolute', top: s.md, right: s.md, zIndex: 10 }}>
         <Pressable
           onPress={completeOnboarding}
-          style={{ paddingHorizontal: s.sm, paddingVertical: s.xxs + 2, borderRadius: tokens.radii.pill, backgroundColor: c.glass }}
+          style={{
+            paddingHorizontal: s.sm,
+            paddingVertical: s.xxs + 2,
+            borderRadius: tokens.radii.pill,
+            backgroundColor: c.glass,
+          }}
         >
           <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.text }}>
             Skip
@@ -73,22 +79,35 @@ export const OnboardingScreen: React.FC = () => {
         }}
         renderItem={({ item }) => (
           <View style={{ width, flex: 1, justifyContent: 'space-between' }}>
-            <View style={{ flex: 1.25, overflow: 'hidden', borderBottomLeftRadius: tokens.radii.xl, borderBottomRightRadius: tokens.radii.xl }}>
+            <View
+              style={{
+                flex: 1.25,
+                overflow: 'hidden',
+                borderBottomLeftRadius: tokens.radii.xl,
+                borderBottomRightRadius: tokens.radii.xl,
+              }}
+            >
               <Image source={{ uri: item.image }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
             </View>
             <View style={{ padding: s.lg, gap: s.sm, paddingBottom: s.md }}>
               <Text style={{ fontSize: tokens.fonts.sizes.xxl, fontWeight: tokens.fonts.weights.bold, color: c.text }}>
                 {item.title}
               </Text>
-              <Text style={{ fontSize: tokens.fonts.sizes.sm, color: c.textDim, lineHeight: 20 }}>
-                {item.subtitle}
-              </Text>
+              <Text style={{ fontSize: tokens.fonts.sizes.sm, color: c.textDim, lineHeight: 20 }}>{item.subtitle}</Text>
             </View>
           </View>
         )}
       />
 
-      <View style={{ paddingHorizontal: s.lg, paddingBottom: s.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View
+        style={{
+          paddingHorizontal: s.lg,
+          paddingBottom: s.lg,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
         <View style={{ flexDirection: 'row', gap: s.xs }}>
           {SLIDES.map((sl, i) => (
             <Pressable

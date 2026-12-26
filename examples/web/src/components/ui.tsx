@@ -1,18 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Compass,
-  Eye,
-  EyeOff,
-  Heart,
-  Info,
-  MapPin,
-  Star,
-  Trash2,
-  X,
-} from 'lucide-react';
 import type { Destination, ItineraryItem, ToastMessage, Trip } from '@wayfarer/shared';
+import { AlertTriangle, CheckCircle2, Compass, Eye, EyeOff, Heart, Info, MapPin, Star, Trash2, X } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 
 /* ---------------- Button ---------------- */
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -137,12 +126,7 @@ export interface ChipProps {
 }
 
 export const Chip: React.FC<ChipProps> = ({ label, selected, disabled, onClick, onRemove }) => (
-  <button
-    type="button"
-    disabled={disabled}
-    className={`wf-chip ${selected ? 'selected' : ''}`}
-    onClick={onClick}
-  >
+  <button type="button" disabled={disabled} className={`wf-chip ${selected ? 'selected' : ''}`} onClick={onClick}>
     <span>{label}</span>
     {onRemove && (
       <span

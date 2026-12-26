@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
 import { filterDestinations } from '@wayfarer/shared';
-import { useMobile } from '../context/MobileContext';
-import { DestinationCard, EmptyState, FilterBottomSheet, RNChip, RNInput } from '../components/UI';
+import type React from 'react';
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Icon } from '../components/Icons';
+import { DestinationCard, EmptyState, FilterBottomSheet, RNChip, RNInput } from '../components/UI';
+import { useMobile } from '../context/MobileContext';
 
 export const ExploreScreen: React.FC = () => {
   const { tokens, destinations, filters, setFilters, resetFilters, favorites, toggleFavorite, push } = useMobile();
@@ -50,7 +51,9 @@ export const ExploreScreen: React.FC = () => {
           >
             <Icon name="sliders" size={16} color={activeCount > 0 ? c.accentInk : c.text} />
             {activeCount > 0 ? (
-              <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.accentInk }}>
+              <Text
+                style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.accentInk }}
+              >
                 {activeCount}
               </Text>
             ) : null}
@@ -60,23 +63,46 @@ export const ExploreScreen: React.FC = () => {
         {activeCount > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: s.xs }}>
             {filters.region !== 'All' ? (
-              <RNChip label={filters.region} selected removable onRemove={() => setFilters((f) => ({ ...f, region: 'All' }))} />
+              <RNChip
+                label={filters.region}
+                selected
+                removable
+                onRemove={() => setFilters((f) => ({ ...f, region: 'All' }))}
+              />
             ) : null}
             {filters.category !== 'All' ? (
-              <RNChip label={filters.category} selected removable onRemove={() => setFilters((f) => ({ ...f, category: 'All' }))} />
+              <RNChip
+                label={filters.category}
+                selected
+                removable
+                onRemove={() => setFilters((f) => ({ ...f, category: 'All' }))}
+              />
             ) : null}
             {filters.maxPrice < 500 ? (
-              <RNChip label={`≤ $${filters.maxPrice}`} selected removable onRemove={() => setFilters((f) => ({ ...f, maxPrice: 500 }))} />
+              <RNChip
+                label={`≤ $${filters.maxPrice}`}
+                selected
+                removable
+                onRemove={() => setFilters((f) => ({ ...f, maxPrice: 500 }))}
+              />
             ) : null}
             {filters.minRating > 0 ? (
-              <RNChip label={`${filters.minRating}+ ★`} selected removable onRemove={() => setFilters((f) => ({ ...f, minRating: 0 }))} />
+              <RNChip
+                label={`${filters.minRating}+ ★`}
+                selected
+                removable
+                onRemove={() => setFilters((f) => ({ ...f, minRating: 0 }))}
+              />
             ) : null}
             <RNChip label="Reset" onPress={resetFilters} />
           </ScrollView>
         ) : null}
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: s.md, paddingBottom: 110, gap: s.sm }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: s.md, paddingBottom: 110, gap: s.sm }}
+      >
         <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }}>
           {results.length} destination{results.length === 1 ? '' : 's'}
         </Text>

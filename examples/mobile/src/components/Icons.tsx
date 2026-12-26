@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 
 export type IconName =
@@ -145,7 +145,10 @@ export const Icon: React.FC<{
       body = (
         <>
           <Circle {...strokeProps} cx={12} cy={12} r={4} />
-          <Path {...strokeProps} d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          <Path
+            {...strokeProps}
+            d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+          />
         </>
       );
       break;
@@ -197,7 +200,10 @@ export const Icon: React.FC<{
       body = (
         <>
           <Path {...strokeProps} d="m3 3 18 18M10.6 10.6A2 2 0 0 0 13.4 13.4" />
-          <Path {...strokeProps} d="M9.9 5.2A9.8 9.8 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C4 8.4 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.3-1" />
+          <Path
+            {...strokeProps}
+            d="M9.9 5.2A9.8 9.8 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C4 8.4 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.3-1"
+          />
         </>
       );
       break;

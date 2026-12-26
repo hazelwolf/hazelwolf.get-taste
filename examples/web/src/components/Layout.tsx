@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import { CATEGORIES, REGIONS } from '@wayfarer/shared';
 import {
+  Briefcase,
   Compass,
   Layers,
   LogIn,
@@ -11,9 +12,9 @@ import {
   SlidersHorizontal,
   Sun,
   User,
-  Briefcase,
 } from 'lucide-react';
-import { CATEGORIES, REGIONS } from '@wayfarer/shared';
+import type React from 'react';
+import { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Button, Chip, Input } from './ui';
 
@@ -90,16 +91,22 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
           </div>
 
           <nav className="wf-nav-links" aria-label="Main">
-            <button className={`wf-nav-link ${path === '/' ? 'active' : ''}`} onClick={() => navigate('/')}>
+            <button
+              type="button"
+              className={`wf-nav-link ${path === '/' ? 'active' : ''}`}
+              onClick={() => navigate('/')}
+            >
               Home
             </button>
             <button
+              type="button"
               className={`wf-nav-link ${path === '/search' ? 'active' : ''}`}
               onClick={() => navigate('/search')}
             >
               Explore
             </button>
             <button
+              type="button"
               className={`wf-nav-link ${path.startsWith('/trips') ? 'active' : ''}`}
               onClick={() => navigate('/trips')}
             >
@@ -159,6 +166,7 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
                     </div>
                   </div>
                   <button
+                    type="button"
                     className="wf-dropdown-item"
                     onClick={() => {
                       setMenuOpen(false);
@@ -168,6 +176,7 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
                     <User size={15} /> Profile &amp; Settings
                   </button>
                   <button
+                    type="button"
                     className="wf-dropdown-item"
                     onClick={() => {
                       setMenuOpen(false);
@@ -177,6 +186,7 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
                     <Briefcase size={15} /> My Trips ({trips.length})
                   </button>
                   <button
+                    type="button"
                     className="wf-dropdown-item"
                     onClick={() => {
                       setMenuOpen(false);
@@ -187,6 +197,7 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
                   </button>
                   <div className="wf-dropdown-divider" />
                   <button
+                    type="button"
                     className="wf-dropdown-item subtle"
                     onClick={() => {
                       setMenuOpen(false);
@@ -198,6 +209,7 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
                   <div className="wf-dropdown-divider" />
                   {isSignedIn ? (
                     <button
+                      type="button"
                       className="wf-dropdown-item"
                       onClick={() => {
                         setMenuOpen(false);
@@ -209,6 +221,7 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
                     </button>
                   ) : (
                     <button
+                      type="button"
                       className="wf-dropdown-item"
                       onClick={() => {
                         setMenuOpen(false);
@@ -363,7 +376,10 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
             <p className="wf-muted" style={{ fontSize: 'var(--wf-text-xs)', maxWidth: 280 }}>
               Calm multi-theme trip planning built on a single swappable design-tokens file.
             </p>
-            <form onSubmit={onNewsletterSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-xs)' }}>
+            <form
+              onSubmit={onNewsletterSubmit}
+              style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-xs)' }}
+            >
               <Input
                 placeholder="you@domain.com"
                 value={newsletterEmail}
@@ -380,43 +396,71 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
           <div className="wf-footer-col">
             <h4>Explore</h4>
             <div className="wf-footer-links">
-              <button className="wf-footer-link" onClick={() => navigate('/')}>Featured Escapes</button>
-              <button className="wf-footer-link" onClick={() => navigate('/search')}>Search Results</button>
-              <button className="wf-footer-link" onClick={() => navigate('/destinations/zermatt')}>Zermatt Guide</button>
-              <button className="wf-footer-link" onClick={() => navigate('/destinations/kyoto')}>Kyoto Guide</button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/')}>
+                Featured Escapes
+              </button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/search')}>
+                Search Results
+              </button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/destinations/zermatt')}>
+                Zermatt Guide
+              </button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/destinations/kyoto')}>
+                Kyoto Guide
+              </button>
             </div>
           </div>
 
           <div className="wf-footer-col">
             <h4>Plan</h4>
             <div className="wf-footer-links">
-              <button className="wf-footer-link" onClick={() => navigate('/trips')}>My Trips</button>
-              <button className="wf-footer-link" onClick={() => navigate('/trips/trip-alpine-rail')}>Sample Itinerary</button>
-              <button className="wf-footer-link" onClick={() => navigate('/trips/new')}>Create Trip</button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/trips')}>
+                My Trips
+              </button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/trips/trip-alpine-rail')}>
+                Sample Itinerary
+              </button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/trips/new')}>
+                Create Trip
+              </button>
             </div>
           </div>
 
           <div className="wf-footer-col">
             <h4>Account</h4>
             <div className="wf-footer-links">
-              <button className="wf-footer-link" onClick={() => navigate('/profile')}>Profile &amp; Settings</button>
-              <button className="wf-footer-link" onClick={() => navigate('/signin')}>Sign In</button>
-              <button className="wf-footer-link" onClick={() => navigate('/signup')}>Sign Up</button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/profile')}>
+                Profile &amp; Settings
+              </button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/signin')}>
+                Sign In
+              </button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/signup')}>
+                Sign Up
+              </button>
             </div>
           </div>
 
           <div className="wf-footer-col">
             <h4>Resources</h4>
             <div className="wf-footer-links">
-              <button className="wf-footer-link" onClick={() => navigate('/empty')}>Empty State Preview</button>
-              <button className="wf-footer-link" onClick={() => navigate('/error')}>Error Page Preview</button>
-              <button className="wf-footer-link" onClick={() => navigate('/components')}>Components</button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/empty')}>
+                Empty State Preview
+              </button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/error')}>
+                Error Page Preview
+              </button>
+              <button type="button" className="wf-footer-link" onClick={() => navigate('/components')}>
+                Components
+              </button>
             </div>
           </div>
         </div>
         <div className="wf-footer-bottom">
           <span>© 2027 Wayfarer Trip Planner · Powered by @wayfarer/shared tokens</span>
-          <span>Active Theme: {tokens.name} ({tokens.mode})</span>
+          <span>
+            Active Theme: {tokens.name} ({tokens.mode})
+          </span>
         </div>
       </footer>
     </div>

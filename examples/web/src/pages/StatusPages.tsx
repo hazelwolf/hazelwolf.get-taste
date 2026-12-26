@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { useApp } from '../context/AppContext';
+import type React from 'react';
+import { useState } from 'react';
 import { EmptyState, ErrorState } from '../components/ui';
+import { useApp } from '../context/AppContext';
 
 export const EmptyDemoPage: React.FC = () => {
   const { navigate } = useApp();

@@ -1,22 +1,23 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_THEME_ID,
   DESTINATIONS,
-  INITIAL_TRIPS,
-  SAMPLE_USER,
-  getThemeTokens,
-  toggleThemeMode,
-  tokensToCssVars,
   type Destination,
   type FilterState,
+  getThemeTokens,
+  INITIAL_TRIPS,
   type ItineraryItem,
+  SAMPLE_USER,
   type ThemeId,
   type ToastMessage,
   type ToastVariant,
   type Trip,
+  toggleThemeMode,
+  tokensToCssVars,
   type UserProfile,
   type WayfarerTokens,
 } from '@wayfarer/shared';
+import type React from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const DEFAULT_FILTERS: FilterState = {
   query: '',
@@ -81,7 +82,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     const root = document.documentElement;
     const vars = tokensToCssVars(tokens);
-    Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+    for (const [k, v] of Object.entries(vars)) {
+      root.style.setProperty(k, v);
+    }
     root.setAttribute('data-theme', tokens.id);
     root.setAttribute('data-mode', tokens.mode);
     localStorage.setItem('wf_theme', tokens.id);
@@ -127,16 +130,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const pushToast = useCallback(
-    (variant: ToastVariant, title: string, message?: string) => {
-      const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      setToasts((prev) => [...prev, { id, variant, title, message }]);
-      window.setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 4200);
-    },
-    [],
-  );
+  const pushToast = useCallback((variant: ToastVariant, title: string, message?: string) => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev, { id, variant, title, message }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4200);
+  }, []);
 
   const createTrip = useCallback((trip: Omit<Trip, 'id' | 'itinerary'>): Trip => {
     const next: Trip = {

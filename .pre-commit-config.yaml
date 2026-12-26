@@ -1,0 +1,43 @@
+# Install once per clone:
+#   pre-commit install --hook-type pre-commit --hook-type prepare-commit-msg --install-hooks
+default_install_hook_types: [pre-commit, prepare-commit-msg]
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=2048"]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.10
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: biome-check
+        name: biome lint & format (JS/TS/CSS/JSON)
+        entry: ./node_modules/.bin/biome check --write --no-errors-on-unmatched
+        language: system
+        files: \.(ts|tsx|js|jsx|mjs|cjs|css|json)$
+        exclude: (^|/)package-lock\.json$
+      - id: typecheck
+        name: typescript typecheck
+        entry: npm run typecheck
+        language: system
+        files: \.(ts|tsx)$
+        pass_filenames: false
+      - id: co-author
+        name: add AI co-author trailer
+        entry: scripts/prepare-commit-msg.sh
+        language: script
+        stages: [prepare-commit-msg]
+        always_run: true

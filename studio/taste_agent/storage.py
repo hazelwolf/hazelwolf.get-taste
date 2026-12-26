@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
@@ -48,7 +48,7 @@ def _ensure_dirs() -> None:
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def validate_id(item_id: str) -> str:
@@ -113,9 +113,7 @@ def enrich_item(item: dict[str, Any]) -> dict[str, Any]:
     out["has_prototype"] = bool(
         item.get("prototype_file") and (PROTOTYPES_DIR / Path(item["prototype_file"]).name).is_file()
     )
-    out["has_image"] = bool(
-        item.get("image_file") and (MEDIA_DIR / Path(item["image_file"]).name).is_file()
-    )
+    out["has_image"] = bool(item.get("image_file") and (MEDIA_DIR / Path(item["image_file"]).name).is_file())
     return out
 
 

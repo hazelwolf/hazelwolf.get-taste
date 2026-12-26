@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
 import type { TripStatus } from '@wayfarer/shared';
-import { useMobile } from '../context/MobileContext';
+import type React from 'react';
+import { useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import { EmptyState, RNChip, TripCard } from '../components/UI';
+import { useMobile } from '../context/MobileContext';
 
 export const TripsScreen: React.FC = () => {
   const { tokens, trips, push } = useMobile();
@@ -33,7 +34,10 @@ export const TripsScreen: React.FC = () => {
         </ScrollView>
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: s.md, paddingBottom: 110, gap: s.sm }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: s.md, paddingBottom: 110, gap: s.sm }}
+      >
         {visible.length === 0 ? (
           <EmptyState
             title="No trips yet"

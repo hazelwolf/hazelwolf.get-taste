@@ -1,17 +1,17 @@
-import React from 'react';
-import { AppProvider, useApp } from './context/AppContext';
+import type React from 'react';
 import { Layout } from './components/Layout';
 import { ToastContainer } from './components/ui';
-import { HomePage } from './pages/HomePage';
-import { SearchPage } from './pages/SearchPage';
+import { AppProvider, useApp } from './context/AppContext';
+import { AuthPage } from './pages/AuthPage';
+import { ComponentsPage } from './pages/ComponentsPage';
 import { DestinationDetailPage } from './pages/DestinationDetailPage';
+import { HomePage } from './pages/HomePage';
 import { MyTripsPage } from './pages/MyTripsPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { SearchPage } from './pages/SearchPage';
+import { EmptyDemoPage, ErrorDemoPage } from './pages/StatusPages';
 import { TripDetailPage } from './pages/TripDetailPage';
 import { TripFormPage } from './pages/TripFormPage';
-import { AuthPage } from './pages/AuthPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { EmptyDemoPage, ErrorDemoPage } from './pages/StatusPages';
-import { ComponentsPage } from './pages/ComponentsPage';
 
 const RouterView: React.FC = () => {
   const { path, toasts, dismissToast } = useApp();

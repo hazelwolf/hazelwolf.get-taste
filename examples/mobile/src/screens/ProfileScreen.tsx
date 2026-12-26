@@ -1,12 +1,13 @@
-import React from 'react';
-import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { THEME_LIST } from '@wayfarer/shared';
-import { useMobile } from '../context/MobileContext';
-import { RNButton } from '../components/UI';
+import type React from 'react';
+import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { Icon } from '../components/Icons';
+import { RNButton } from '../components/UI';
+import { useMobile } from '../context/MobileContext';
 
 export const ProfileScreen: React.FC = () => {
-  const { tokens, themeId, setThemeId, toggleMode, user, isSignedIn, signOut, push, replayOnboarding, showToast } = useMobile();
+  const { tokens, themeId, setThemeId, toggleMode, user, isSignedIn, signOut, push, replayOnboarding, showToast } =
+    useMobile();
   const c = tokens.colors;
   const s = tokens.spacing;
 
@@ -29,7 +30,16 @@ export const ProfileScreen: React.FC = () => {
           borderColor: c.borderFrost,
         }}
       >
-        <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            width: 50,
+            height: 50,
+            borderRadius: 25,
+            backgroundColor: c.accent,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <Text style={{ fontWeight: tokens.fonts.weights.bold, fontSize: tokens.fonts.sizes.lg, color: c.accentInk }}>
             {isSignedIn ? user.initials : '?'}
           </Text>
@@ -90,11 +100,35 @@ export const ProfileScreen: React.FC = () => {
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: s.sm }}>
                 <View style={{ flexDirection: 'row', gap: 3 }}>
-                  <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: t.colors.bg, borderWidth: 1, borderColor: c.borderStrong }} />
-                  <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: t.colors.accent, borderWidth: 1, borderColor: c.borderStrong }} />
+                  <View
+                    style={{
+                      width: 14,
+                      height: 14,
+                      borderRadius: 7,
+                      backgroundColor: t.colors.bg,
+                      borderWidth: 1,
+                      borderColor: c.borderStrong,
+                    }}
+                  />
+                  <View
+                    style={{
+                      width: 14,
+                      height: 14,
+                      borderRadius: 7,
+                      backgroundColor: t.colors.accent,
+                      borderWidth: 1,
+                      borderColor: c.borderStrong,
+                    }}
+                  />
                 </View>
                 <View>
-                  <Text style={{ fontSize: tokens.fonts.sizes.sm, fontWeight: tokens.fonts.weights.semibold, color: c.text }}>
+                  <Text
+                    style={{
+                      fontSize: tokens.fonts.sizes.sm,
+                      fontWeight: tokens.fonts.weights.semibold,
+                      color: c.text,
+                    }}
+                  >
                     {t.name}
                   </Text>
                   <Text style={{ fontSize: 10, color: c.textDim, textTransform: 'uppercase' }}>{t.mode}</Text>

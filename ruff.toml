@@ -1,0 +1,21 @@
+line-length = 120
+target-version = "py312"
+force-exclude = true
+extend-exclude = [
+  "studio/.venv",
+  "studio/data",
+  "node_modules",
+  "examples/*/dist",
+  "examples/*/.expo",
+  "examples/*/web-build",
+]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+  "B008",  # FastAPI File()/Form()/Query() defaults
+]
+
+[lint.per-file-ignores]
+"studio/taste_agent/tools.py" = ["E501"]  # ADK tool docstrings read by agents
+"studio/taste_agent/agent.py" = ["E501"]  # system instruction prose

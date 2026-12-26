@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, Plus, Star } from 'lucide-react';
 import { CATEGORIES, HERO_DESTINATION_IDS } from '@wayfarer/shared';
-import { useApp } from '../context/AppContext';
+import { ChevronLeft, ChevronRight, MapPin, Plus, Star } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Chip, DestinationCard, TripCard } from '../components/ui';
+import { useApp } from '../context/AppContext';
 
 export const HomePage: React.FC = () => {
   const { destinations, trips, favorites, toggleFavorite, navigate, setFilters, pushToast } = useApp();
-  const heroItems = HERO_DESTINATION_IDS.map((id) => destinations.find((d) => d.id === id)).filter(Boolean) as typeof destinations;
+  const heroItems = HERO_DESTINATION_IDS.map((id) => destinations.find((d) => d.id === id)).filter(
+    Boolean,
+  ) as typeof destinations;
   const [slide, setSlide] = useState(0);
 
   useEffect(() => {

@@ -1,4 +1,13 @@
-import React, { useState } from 'react';
+import {
+  CATEGORIES,
+  type Destination,
+  type ItineraryItem,
+  REGIONS,
+  type ToastMessage,
+  type Trip,
+} from '@wayfarer/shared';
+import type React from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -7,17 +16,9 @@ import {
   ScrollView,
   Text,
   TextInput,
-  View,
   type TextInputProps,
+  View,
 } from 'react-native';
-import {
-  CATEGORIES,
-  REGIONS,
-  type Destination,
-  type ItineraryItem,
-  type ToastMessage,
-  type Trip,
-} from '@wayfarer/shared';
 import { shadowStyle, useMobile } from '../context/MobileContext';
 import { Icon, type IconName } from './Icons';
 
@@ -62,16 +63,12 @@ export const RNButton: React.FC<{
         : variant === 'ghost'
           ? c.textDim
           : c.text;
-  const borderColor =
-    variant === 'secondary'
-      ? c.borderStrong
-      : variant === 'destructive'
-        ? c.danger
-        : 'transparent';
+  const borderColor = variant === 'secondary' ? c.borderStrong : variant === 'destructive' ? c.danger : 'transparent';
 
   const padV = size === 'sm' ? s.xxs + 2 : size === 'lg' ? s.sm + 2 : s.xs + 2;
   const padH = size === 'sm' ? s.sm : size === 'lg' ? s.lg : s.md;
-  const fontSize = size === 'sm' ? tokens.fonts.sizes.xs : size === 'lg' ? tokens.fonts.sizes.md : tokens.fonts.sizes.sm;
+  const fontSize =
+    size === 'sm' ? tokens.fonts.sizes.xs : size === 'lg' ? tokens.fonts.sizes.md : tokens.fonts.sizes.sm;
 
   return (
     <Pressable
@@ -281,7 +278,10 @@ export const DestinationCard: React.FC<{
       </View>
       <View style={{ padding: s.sm, gap: s.xxs }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }} numberOfLines={1}>
+          <Text
+            style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}
+            numberOfLines={1}
+          >
             {destination.name}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
@@ -294,7 +294,14 @@ export const DestinationCard: React.FC<{
         <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }} numberOfLines={1}>
           {destination.country} · {destination.region}
         </Text>
-        <Text style={{ fontSize: tokens.fonts.sizes.sm, fontWeight: tokens.fonts.weights.bold, color: c.text, marginTop: 2 }}>
+        <Text
+          style={{
+            fontSize: tokens.fonts.sizes.sm,
+            fontWeight: tokens.fonts.weights.bold,
+            color: c.text,
+            marginTop: 2,
+          }}
+        >
           ${destination.pricePerNight}
           <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.regular, color: c.textDim }}>
             {' '}
@@ -336,11 +343,28 @@ export const TripCard: React.FC<{ trip: Trip; onPress: () => void }> = ({ trip, 
       />
       <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 2 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: s.xs }}>
-          <Text style={{ flex: 1, fontSize: tokens.fonts.sizes.sm, fontWeight: tokens.fonts.weights.bold, color: c.text }} numberOfLines={1}>
+          <Text
+            style={{ flex: 1, fontSize: tokens.fonts.sizes.sm, fontWeight: tokens.fonts.weights.bold, color: c.text }}
+            numberOfLines={1}
+          >
             {trip.title}
           </Text>
-          <View style={{ backgroundColor: badgeBg, paddingHorizontal: s.xs, paddingVertical: 2, borderRadius: tokens.radii.pill }}>
-            <Text style={{ fontSize: 10, fontWeight: tokens.fonts.weights.bold, color: badgeFg, textTransform: 'uppercase' }}>
+          <View
+            style={{
+              backgroundColor: badgeBg,
+              paddingHorizontal: s.xs,
+              paddingVertical: 2,
+              borderRadius: tokens.radii.pill,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 10,
+                fontWeight: tokens.fonts.weights.bold,
+                color: badgeFg,
+                textTransform: 'uppercase',
+              }}
+            >
               {trip.status}
             </Text>
           </View>
@@ -366,7 +390,13 @@ export const TimelineItemCard: React.FC<{
   const c = tokens.colors;
   const s = tokens.spacing;
   const dotColor =
-    item.category === 'flight' ? c.info : item.category === 'stay' ? c.success : item.category === 'dining' ? c.warning : c.accent;
+    item.category === 'flight'
+      ? c.info
+      : item.category === 'stay'
+        ? c.success
+        : item.category === 'dining'
+          ? c.warning
+          : c.accent;
 
   return (
     <View style={{ flexDirection: 'row', gap: s.sm }}>
@@ -517,18 +547,27 @@ export const FilterBottomSheet: React.FC<{
 
           <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: s.md }}>
             <View style={{ gap: s.xs }}>
-              <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}>
+              <Text
+                style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}
+              >
                 REGION
               </Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s.xs }}>
                 {REGIONS.map((r) => (
-                  <RNChip key={r} label={r} selected={filters.region === r} onPress={() => setFilters((f) => ({ ...f, region: r }))} />
+                  <RNChip
+                    key={r}
+                    label={r}
+                    selected={filters.region === r}
+                    onPress={() => setFilters((f) => ({ ...f, region: r }))}
+                  />
                 ))}
               </View>
             </View>
 
             <View style={{ gap: s.xs }}>
-              <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}>
+              <Text
+                style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}
+              >
                 CATEGORY
               </Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s.xs }}>
@@ -544,7 +583,9 @@ export const FilterBottomSheet: React.FC<{
             </View>
 
             <View style={{ gap: s.xs }}>
-              <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}>
+              <Text
+                style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}
+              >
                 MAX PRICE / NIGHT
               </Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s.xs }}>
@@ -560,7 +601,9 @@ export const FilterBottomSheet: React.FC<{
             </View>
 
             <View style={{ gap: s.xs }}>
-              <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}>
+              <Text
+                style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}
+              >
                 MINIMUM RATING
               </Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s.xs }}>
@@ -660,10 +703,26 @@ export const EmptyState: React.FC<{
         gap: s.xs,
       }}
     >
-      <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: 46,
+          height: 46,
+          borderRadius: 23,
+          backgroundColor: c.accentSoft,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
         <Icon name="compass" size={22} color={c.accent} />
       </View>
-      <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text, textAlign: 'center' }}>
+      <Text
+        style={{
+          fontSize: tokens.fonts.sizes.md,
+          fontWeight: tokens.fonts.weights.bold,
+          color: c.text,
+          textAlign: 'center',
+        }}
+      >
         {title}
       </Text>
       <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim, textAlign: 'center' }}>{description}</Text>
@@ -694,7 +753,16 @@ export const ErrorState: React.FC<{
         gap: s.xs,
       }}
     >
-      <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: c.dangerSoft, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: 46,
+          height: 46,
+          borderRadius: 23,
+          backgroundColor: c.dangerSoft,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
         <Icon name="alert" size={22} color={c.danger} />
       </View>
       {code ? (
@@ -702,7 +770,14 @@ export const ErrorState: React.FC<{
           ERROR {code}
         </Text>
       ) : null}
-      <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text, textAlign: 'center' }}>
+      <Text
+        style={{
+          fontSize: tokens.fonts.sizes.md,
+          fontWeight: tokens.fonts.weights.bold,
+          color: c.text,
+          textAlign: 'center',
+        }}
+      >
         {title}
       </Text>
       <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim, textAlign: 'center' }}>{description}</Text>

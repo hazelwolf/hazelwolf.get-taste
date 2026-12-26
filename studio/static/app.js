@@ -41,11 +41,12 @@
     const segments = [];
     const codeFence = /```([\w-]*)\n([\s\S]*?)```/g;
     let last = 0;
-    let m;
-    while ((m = codeFence.exec(text)) !== null) {
+    let m = codeFence.exec(text);
+    while (m !== null) {
       if (m.index > last) segments.push({ type: 'md', text: text.slice(last, m.index) });
       segments.push({ type: 'code', lang: m[1] || '', text: m[2] });
       last = codeFence.lastIndex;
+      m = codeFence.exec(text);
     }
     if (last < text.length) segments.push({ type: 'md', text: text.slice(last) });
 
@@ -354,14 +355,16 @@
     } else {
       toolbar.classList.add('hidden');
       if (item.has_image && item.image_url) {
-        const extraImg =
-          item.color_flow_url
-            ? `<div style="display:flex;flex-direction:column;gap:12px;width:100%;padding:12px"><img class="preview-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}"><img class="preview-image" src="${escapeHtml(item.color_flow_url)}" alt="${escapeHtml(item.title)} Color Flow"></div>`
-            : `<img class="preview-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}">`;
+        const extraImg = item.color_flow_url
+          ? `<div style="display:flex;flex-direction:column;gap:12px;width:100%;padding:12px"><img class="preview-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}"><img class="preview-image" src="${escapeHtml(item.color_flow_url)}" alt="${escapeHtml(item.title)} Color Flow"></div>`
+          : `<img class="preview-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}">`;
         stage.innerHTML = extraImg;
       } else {
         const swatches = (item.palette || [])
-          .map((c) => `<div style="display:flex;align-items:center;gap:6px"><span class="swatch" style="background:${escapeHtml(c)}"></span><span style="font-family:'Space Mono',monospace;font-size:11px">${escapeHtml(c)}</span></div>`)
+          .map(
+            (c) =>
+              `<div style="display:flex;align-items:center;gap:6px"><span class="swatch" style="background:${escapeHtml(c)}"></span><span style="font-family:'Space Mono',monospace;font-size:11px">${escapeHtml(c)}</span></div>`,
+          )
           .join('');
         stage.innerHTML = `<div class="thumb-placeholder" style="min-height:240px">${swatches || 'No image captured'}</div>`;
       }
@@ -369,10 +372,15 @@
 
     const parts = [];
     if (item.notes) parts.push(`<p style="margin-bottom:6px">${escapeHtml(item.notes)}</p>`);
-    if (item.url) parts.push(`<p>URL: <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${escapeHtml(item.url)}</a></p>`);
+    if (item.url)
+      parts.push(
+        `<p>URL: <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${escapeHtml(item.url)}</a></p>`,
+      );
     if (item.based_on_id) parts.push(`<p>Based on: <code>${escapeHtml(item.based_on_id)}</code></p>`);
     if (item.palette && item.palette.length) {
-      parts.push(`<div class="palette-strip" style="justify-content:flex-start;margin-top:6px">${item.palette.map((c) => `<span class="swatch" style="background:${escapeHtml(c)}" title="${escapeHtml(c)}"></span>`).join('')}</div>`);
+      parts.push(
+        `<div class="palette-strip" style="justify-content:flex-start;margin-top:6px">${item.palette.map((c) => `<span class="swatch" style="background:${escapeHtml(c)}" title="${escapeHtml(c)}"></span>`).join('')}</div>`,
+      );
     }
     details.innerHTML = parts.join('');
     $('previewModal').classList.remove('hidden');
@@ -429,7 +437,7 @@
       const btns = extras.createdItems
         .map(
           (it) =>
-            `<button class="btn btn-sm btn-primary" type="button" data-open-preview="${escapeHtml(it.id)}">Open "${escapeHtml(it.title)}"</button>`
+            `<button class="btn btn-sm btn-primary" type="button" data-open-preview="${escapeHtml(it.id)}">Open "${escapeHtml(it.title)}"</button>`,
         )
         .join('');
       createdHtml = `<div class="created-actions">${btns}</div>`;
@@ -513,7 +521,9 @@
     const btn = e.target.closest('[data-filter]');
     if (!btn) return;
     state.filter = btn.dataset.filter;
-    document.querySelectorAll('#filterPills .pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    for (const b of document.querySelectorAll('#filterPills .pill-btn')) {
+      b.classList.toggle('active', b === btn);
+    }
     renderGallery();
   });
 
@@ -587,7 +597,9 @@
   document.querySelectorAll('[data-savetab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tab = btn.dataset.savetab;
-      document.querySelectorAll('[data-savetab]').forEach((b) => b.classList.toggle('active', b === btn));
+      for (const b of document.querySelectorAll('[data-savetab]')) {
+        b.classList.toggle('active', b === btn);
+      }
       $('websiteForm').classList.toggle('hidden', tab !== 'website');
       $('uploadForm').classList.toggle('hidden', tab !== 'upload');
     });
@@ -709,9 +721,7 @@
   $('previewPinBtn').addEventListener('click', () => {
     if (!state.currentPreviewItem) return;
     togglePin(state.currentPreviewItem.id);
-    $('previewPinBtn').textContent = state.pinnedIds.includes(state.currentPreviewItem.id)
-      ? 'Pinned ✓'
-      : 'Work On Top';
+    $('previewPinBtn').textContent = state.pinnedIds.includes(state.currentPreviewItem.id) ? 'Pinned ✓' : 'Work On Top';
   });
 
   $('viewLiveBtn').addEventListener('click', () => {

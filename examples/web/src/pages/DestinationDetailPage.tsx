@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Calendar, Check, Heart, MapPin, Plus, Star } from 'lucide-react';
 import type { ItineraryCategory } from '@wayfarer/shared';
-import { useApp } from '../context/AppContext';
+import { ArrowLeft, Calendar, Check, Heart, MapPin, Plus, Star } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 import { Button, ErrorState, Input, Modal } from '../components/ui';
+import { useApp } from '../context/AppContext';
 
 export const DestinationDetailPage: React.FC<{ id: string }> = ({ id }) => {
   const { destinations, trips, favorites, toggleFavorite, addItineraryItem, navigate, pushToast } = useApp();
@@ -71,17 +72,20 @@ export const DestinationDetailPage: React.FC<{ id: string }> = ({ id }) => {
       </div>
 
       {/* Photo Gallery */}
-      <section className="wf-card wf-card-pad" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-sm)' }}>
+      <section
+        className="wf-card wf-card-pad"
+        style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-sm)' }}
+      >
         <img
           src={dest.gallery[activePhoto] || dest.heroImage}
-          alt={`${dest.name} photo ${activePhoto + 1}`}
+          alt={`${dest.name} view ${activePhoto + 1}`}
           className="wf-gallery-main"
           onClick={() => setLightboxOpen(true)}
         />
         <div className="wf-gallery-thumbs">
           {dest.gallery.map((url, idx) => (
             <img
-              key={`${url}-${idx}`}
+              key={url}
               src={url}
               alt={`${dest.name} thumbnail ${idx + 1}`}
               className={`wf-gallery-thumb ${activePhoto === idx ? 'active' : ''}`}
@@ -93,14 +97,20 @@ export const DestinationDetailPage: React.FC<{ id: string }> = ({ id }) => {
 
       {/* Details */}
       <section className="wf-form-grid" style={{ alignItems: 'start' }}>
-        <div className="wf-card wf-card-pad" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-md)' }}>
+        <div
+          className="wf-card wf-card-pad"
+          style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-md)' }}
+        >
           <div>
             <div className="wf-row" style={{ gap: 'var(--wf-space-xs)', marginBottom: 'var(--wf-space-xxs)' }}>
               <span className="wf-badge info">{dest.category}</span>
               <span className="wf-badge">{dest.region}</span>
             </div>
             <h1 style={{ fontSize: 'var(--wf-text-xxl)' }}>{dest.name}</h1>
-            <div className="wf-row wf-muted" style={{ fontSize: 'var(--wf-text-sm)', marginTop: 'var(--wf-space-xxs)' }}>
+            <div
+              className="wf-row wf-muted"
+              style={{ fontSize: 'var(--wf-text-sm)', marginTop: 'var(--wf-space-xxs)' }}
+            >
               <MapPin size={14} /> {dest.country} · {dest.coordinates}
             </div>
           </div>
@@ -118,22 +128,41 @@ export const DestinationDetailPage: React.FC<{ id: string }> = ({ id }) => {
           </div>
         </div>
 
-        <div className="wf-card wf-card-pad" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-md)' }}>
+        <div
+          className="wf-card wf-card-pad"
+          style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-md)' }}
+        >
           <div className="wf-between">
             <div>
-              <div className="wf-muted" style={{ fontSize: 'var(--wf-text-xs)' }}>Average stay</div>
+              <div className="wf-muted" style={{ fontSize: 'var(--wf-text-xs)' }}>
+                Average stay
+              </div>
               <div style={{ fontSize: 'var(--wf-text-xl)', fontWeight: 700 }}>${dest.pricePerNight}/night</div>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <div className="wf-row" style={{ gap: 'var(--wf-space-xxs)', fontWeight: 700, fontSize: 'var(--wf-text-lg)' }}>
+              <div
+                className="wf-row"
+                style={{ gap: 'var(--wf-space-xxs)', fontWeight: 700, fontSize: 'var(--wf-text-lg)' }}
+              >
                 <Star size={16} fill="currentColor" /> {dest.rating.toFixed(1)}
               </div>
-              <div className="wf-muted" style={{ fontSize: 'var(--wf-text-xs)' }}>{dest.reviewCount} reviews</div>
+              <div className="wf-muted" style={{ fontSize: 'var(--wf-text-xs)' }}>
+                {dest.reviewCount} reviews
+              </div>
             </div>
           </div>
-          <div style={{ borderTop: '1px solid var(--wf-border)', paddingTop: 'var(--wf-space-sm)', display: 'grid', gap: 'var(--wf-space-xs)' }}>
+          <div
+            style={{
+              borderTop: '1px solid var(--wf-border)',
+              paddingTop: 'var(--wf-space-sm)',
+              display: 'grid',
+              gap: 'var(--wf-space-xs)',
+            }}
+          >
             <div className="wf-between">
-              <span className="wf-muted wf-row" style={{ gap: 'var(--wf-space-xxs)' }}><Calendar size={14} /> Best season</span>
+              <span className="wf-muted wf-row" style={{ gap: 'var(--wf-space-xxs)' }}>
+                <Calendar size={14} /> Best season
+              </span>
               <strong>{dest.bestSeason}</strong>
             </div>
             <div className="wf-between">
@@ -152,13 +181,19 @@ export const DestinationDetailPage: React.FC<{ id: string }> = ({ id }) => {
         <h2 className="wf-section-title">Traveler Reviews</h2>
         <div className="wf-grid-cards">
           {dest.reviews.map((rev) => (
-            <article key={rev.id} className="wf-card wf-card-pad" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-xs)' }}>
+            <article
+              key={rev.id}
+              className="wf-card wf-card-pad"
+              style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-xs)' }}
+            >
               <div className="wf-between">
                 <div className="wf-row" style={{ gap: 'var(--wf-space-xs)' }}>
                   <span className="wf-avatar">{rev.initials}</span>
                   <div>
                     <div style={{ fontWeight: 600 }}>{rev.author}</div>
-                    <div className="wf-muted" style={{ fontSize: 'var(--wf-text-xs)' }}>{rev.date}</div>
+                    <div className="wf-muted" style={{ fontSize: 'var(--wf-text-xs)' }}>
+                      {rev.date}
+                    </div>
                   </div>
                 </div>
                 <span className="wf-row" style={{ gap: 'var(--wf-space-xxs)', fontWeight: 600 }}>
@@ -187,32 +222,61 @@ export const DestinationDetailPage: React.FC<{ id: string }> = ({ id }) => {
         onClose={() => setAddModalOpen(false)}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setAddModalOpen(false)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setAddModalOpen(false)}>
+              Cancel
+            </Button>
             <Button variant="primary" loading={saving} onClick={handleAddToTrip}>
               Save to Itinerary
             </Button>
           </>
         }
       >
-        <form onSubmit={handleAddToTrip} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-md)' }}>
+        <form
+          onSubmit={handleAddToTrip}
+          style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-md)' }}
+        >
           <div className="wf-field">
-            <label className="wf-label" htmlFor="tripPick">Select Trip</label>
+            <label className="wf-label" htmlFor="tripPick">
+              Select Trip
+            </label>
             <div className="wf-input-wrap">
-              <select id="tripPick" className="wf-select" value={selectedTripId} onChange={(e) => setSelectedTripId(e.target.value)}>
+              <select
+                id="tripPick"
+                className="wf-select"
+                value={selectedTripId}
+                onChange={(e) => setSelectedTripId(e.target.value)}
+              >
                 {trips.map((t) => (
-                  <option key={t.id} value={t.id}>{t.title}</option>
+                  <option key={t.id} value={t.id}>
+                    {t.title}
+                  </option>
                 ))}
               </select>
             </div>
           </div>
           <div className="wf-form-grid">
-            <Input id="pickDay" label="Day #" type="number" min={1} max={14} value={day} onChange={(e) => setDay(Number(e.target.value))} />
+            <Input
+              id="pickDay"
+              label="Day #"
+              type="number"
+              min={1}
+              max={14}
+              value={day}
+              onChange={(e) => setDay(Number(e.target.value))}
+            />
             <Input id="pickTime" label="Time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
           </div>
           <div className="wf-field">
-            <label className="wf-label" htmlFor="pickCat">Category</label>
+            <label className="wf-label" htmlFor="pickCat">
+              Category
+            </label>
             <div className="wf-input-wrap">
-              <select id="pickCat" className="wf-select" value={category} onChange={(e) => setCategory(e.target.value as ItineraryCategory)}>
+              <select
+                id="pickCat"
+                className="wf-select"
+                value={category}
+                onChange={(e) => setCategory(e.target.value as ItineraryCategory)}
+              >
                 <option value="activity">Activity</option>
                 <option value="dining">Dining</option>
                 <option value="stay">Stay</option>

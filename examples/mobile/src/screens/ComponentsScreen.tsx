@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
 import { THEME_LIST } from '@wayfarer/shared';
-import { useMobile } from '../context/MobileContext';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Icon } from '../components/Icons';
 import {
   DestinationCard,
   EmptyState,
@@ -12,17 +13,27 @@ import {
   RNModal,
   TripCard,
 } from '../components/UI';
-import { Icon } from '../components/Icons';
+import { useMobile } from '../context/MobileContext';
 
 export const ComponentsScreen: React.FC = () => {
-  const { tokens, themeId, setThemeId, toggleMode, destinations, trips, favorites, toggleFavorite, goBack, showToast } = useMobile();
+  const { tokens, themeId, setThemeId, toggleMode, destinations, trips, favorites, toggleFavorite, goBack, showToast } =
+    useMobile();
   const c = tokens.colors;
   const s = tokens.spacing;
   const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <View style={{ padding: s.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: c.border }}>
+      <View
+        style={{
+          padding: s.md,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          borderBottomWidth: 1,
+          borderBottomColor: c.border,
+        }}
+      >
         <Pressable onPress={goBack} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Icon name="back" size={20} color={c.text} />
           <Text style={{ fontWeight: tokens.fonts.weights.semibold, color: c.text }}>Back</Text>
@@ -48,7 +59,9 @@ export const ComponentsScreen: React.FC = () => {
 
         {/* Buttons */}
         <View style={{ gap: s.xs }}>
-          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>Buttons</Text>
+          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>
+            Buttons
+          </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s.xs }}>
             <RNButton title="Primary" variant="primary" />
             <RNButton title="Secondary" variant="secondary" />
@@ -61,7 +74,9 @@ export const ComponentsScreen: React.FC = () => {
 
         {/* Inputs */}
         <View style={{ gap: s.sm }}>
-          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>Inputs</Text>
+          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>
+            Inputs
+          </Text>
           <RNInput label="Search" placeholder="Find escapes…" leftIcon="search" helperText="Helper text" />
           <RNInput label="Error State" defaultValue="bad@" error="Invalid email address" />
           <RNInput label="Disabled" defaultValue="Read-only" disabled />
@@ -69,7 +84,9 @@ export const ComponentsScreen: React.FC = () => {
 
         {/* Chips */}
         <View style={{ gap: s.xs }}>
-          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>Chips</Text>
+          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>
+            Chips
+          </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s.xs }}>
             <RNChip label="Default" />
             <RNChip label="Selected" selected />
@@ -80,19 +97,43 @@ export const ComponentsScreen: React.FC = () => {
 
         {/* Modal & Toasts */}
         <View style={{ gap: s.xs }}>
-          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>Modals &amp; Toasts</Text>
+          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>
+            Modals &amp; Toasts
+          </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s.xs }}>
             <RNButton title="Open Modal" size="sm" onPress={() => setModalOpen(true)} />
-            <RNButton title="Info" size="sm" variant="secondary" onPress={() => showToast('info', 'Info', 'Sample message')} />
-            <RNButton title="Success" size="sm" variant="secondary" onPress={() => showToast('success', 'Saved', 'Trip updated')} />
-            <RNButton title="Warning" size="sm" variant="secondary" onPress={() => showToast('warning', 'Warning', 'Tight connection')} />
-            <RNButton title="Error" size="sm" variant="destructive" onPress={() => showToast('error', 'Failed', 'Network error')} />
+            <RNButton
+              title="Info"
+              size="sm"
+              variant="secondary"
+              onPress={() => showToast('info', 'Info', 'Sample message')}
+            />
+            <RNButton
+              title="Success"
+              size="sm"
+              variant="secondary"
+              onPress={() => showToast('success', 'Saved', 'Trip updated')}
+            />
+            <RNButton
+              title="Warning"
+              size="sm"
+              variant="secondary"
+              onPress={() => showToast('warning', 'Warning', 'Tight connection')}
+            />
+            <RNButton
+              title="Error"
+              size="sm"
+              variant="destructive"
+              onPress={() => showToast('error', 'Failed', 'Network error')}
+            />
           </View>
         </View>
 
         {/* Cards */}
         <View style={{ gap: s.sm }}>
-          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>Cards</Text>
+          <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>
+            Cards
+          </Text>
           <DestinationCard
             destination={destinations[0]}
             isFavorite={favorites.has(destinations[0].id)}
@@ -103,8 +144,18 @@ export const ComponentsScreen: React.FC = () => {
         </View>
 
         {/* Empty & Error */}
-        <EmptyState title="Empty State" description="No items match this view yet." actionLabel="Action" onAction={() => {}} />
-        <ErrorState code="500" title="Error State" description="Unable to load itineraries right now." onRetry={() => {}} />
+        <EmptyState
+          title="Empty State"
+          description="No items match this view yet."
+          actionLabel="Action"
+          onAction={() => {}}
+        />
+        <ErrorState
+          code="500"
+          title="Error State"
+          description="Unable to load itineraries right now."
+          onRetry={() => {}}
+        />
       </ScrollView>
 
       <RNModal visible={modalOpen} title="Sample Modal" onClose={() => setModalOpen(false)}>

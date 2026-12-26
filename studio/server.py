@@ -141,7 +141,9 @@ async def get_ollama_models() -> dict[str, Any]:
         default_model = "qwen3.8:27b-mlx"
     else:
         qwen_candidates = [n for n in names if "qwen" in n.lower()]
-        default_model = qwen_candidates[0] if qwen_candidates else (names[0] if names else normalize_model_name(DEFAULT_MODEL))
+        default_model = (
+            qwen_candidates[0] if qwen_candidates else (names[0] if names else normalize_model_name(DEFAULT_MODEL))
+        )
 
     return {
         "online": True,
@@ -211,7 +213,11 @@ def _resolve_reference(ref_id: str) -> dict[str, Any] | None:
 
 
 def _extract_created_ids(response_payload: Any) -> list[str]:
-    if isinstance(response_payload, dict) and response_payload.get("id") and response_payload.get("status") in ("saved", "updated"):
+    if (
+        isinstance(response_payload, dict)
+        and response_payload.get("id")
+        and response_payload.get("status") in ("saved", "updated")
+    ):
         return [str(response_payload["id"])]
     return []
 

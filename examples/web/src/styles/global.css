@@ -24,7 +24,7 @@ body {
 }
 
 body::before {
-  content: '';
+  content: "";
   position: fixed;
   inset: 0;
   background: var(--wf-backdrop-mesh);
@@ -127,7 +127,9 @@ h4 {
   background: transparent;
   border: 0;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
 }
 
 .wf-nav-link:hover {
@@ -333,7 +335,9 @@ h4 {
   background: var(--wf-surface);
   border: 1px solid var(--wf-border);
   cursor: pointer;
-  transition: background 140ms ease, border-color 140ms ease;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
 }
 
 .wf-trip-mini:hover {
@@ -367,7 +371,11 @@ h4 {
   font-weight: 600;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: transform 120ms ease, opacity 140ms ease, background 140ms ease, border-color 140ms ease;
+  transition:
+    transform 120ms ease,
+    opacity 140ms ease,
+    background 140ms ease,
+    border-color 140ms ease;
   white-space: nowrap;
 }
 
@@ -472,7 +480,9 @@ h4 {
   border-radius: var(--wf-radius-sm);
   background: var(--wf-bg-sunk);
   border: 1px solid var(--wf-border-strong);
-  transition: box-shadow 140ms ease, border-color 140ms ease;
+  transition:
+    box-shadow 140ms ease,
+    border-color 140ms ease;
 }
 
 .wf-input-wrap:focus-within {
@@ -600,7 +610,10 @@ h4 {
   border-radius: var(--wf-radius-lg);
   box-shadow: var(--wf-shadow-sm);
   overflow: hidden;
-  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
 }
 
 .wf-card-hover:hover {
@@ -760,7 +773,9 @@ h4 {
   cursor: pointer;
   background: var(--wf-surface);
   opacity: 0.6;
-  transition: width 160ms ease, opacity 160ms ease;
+  transition:
+    width 160ms ease,
+    opacity 160ms ease;
 }
 
 .wf-hero-dot.active {
@@ -840,7 +855,9 @@ h4 {
   cursor: pointer;
   border: 2px solid transparent;
   opacity: 0.78;
-  transition: opacity 140ms ease, border-color 140ms ease;
+  transition:
+    opacity 140ms ease,
+    border-color 140ms ease;
 }
 
 .wf-gallery-thumb.active,

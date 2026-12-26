@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import type { TripStatus } from '@wayfarer/shared';
-import { useApp } from '../context/AppContext';
+import { ArrowLeft } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 import { Button, Chip, Input, Textarea } from '../components/ui';
+import { useApp } from '../context/AppContext';
 
 export const TripFormPage: React.FC<{ editId?: string }> = ({ editId }) => {
   const { trips, destinations, createTrip, updateTrip, navigate, pushToast } = useApp();
@@ -93,9 +94,16 @@ export const TripFormPage: React.FC<{ editId?: string }> = ({ editId }) => {
           />
 
           <div className="wf-field">
-            <label className="wf-label" htmlFor="tripDest">Primary Destination</label>
+            <label className="wf-label" htmlFor="tripDest">
+              Primary Destination
+            </label>
             <div className="wf-input-wrap">
-              <select id="tripDest" className="wf-select" value={destinationId} onChange={(e) => setDestinationId(e.target.value)}>
+              <select
+                id="tripDest"
+                className="wf-select"
+                value={destinationId}
+                onChange={(e) => setDestinationId(e.target.value)}
+              >
                 {destinations.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}, {d.country} (${d.pricePerNight}/night)
@@ -106,28 +114,70 @@ export const TripFormPage: React.FC<{ editId?: string }> = ({ editId }) => {
           </div>
 
           <div className="wf-form-grid">
-            <Input id="tripStart" label="Start Date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-            <Input id="tripEnd" label="End Date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} error={errors.dates} />
+            <Input
+              id="tripStart"
+              label="Start Date"
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+            />
+            <Input
+              id="tripEnd"
+              label="End Date"
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              error={errors.dates}
+            />
           </div>
 
           <div className="wf-form-grid">
-            <Input id="tripTravelers" label="Travelers" type="number" min={1} max={16} value={travelers} onChange={(e) => setTravelers(Number(e.target.value))} />
-            <Input id="tripBudget" label="Total Budget (USD)" type="number" min={0} step={50} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
+            <Input
+              id="tripTravelers"
+              label="Travelers"
+              type="number"
+              min={1}
+              max={16}
+              value={travelers}
+              onChange={(e) => setTravelers(Number(e.target.value))}
+            />
+            <Input
+              id="tripBudget"
+              label="Total Budget (USD)"
+              type="number"
+              min={0}
+              step={50}
+              value={budget}
+              onChange={(e) => setBudget(Number(e.target.value))}
+            />
           </div>
 
           <div className="wf-field">
             <span className="wf-label">Status</span>
             <div className="wf-chips">
               {(['upcoming', 'planning', 'draft'] as TripStatus[]).map((s) => (
-                <Chip key={s} label={s[0].toUpperCase() + s.slice(1)} selected={status === s} onClick={() => setStatus(s)} />
+                <Chip
+                  key={s}
+                  label={s[0].toUpperCase() + s.slice(1)}
+                  selected={status === s}
+                  onClick={() => setStatus(s)}
+                />
               ))}
             </div>
           </div>
 
-          <Textarea id="tripNotes" label="Notes & Packing List" placeholder="Rail pass tips, must-book restaurants, lens choices…" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <Textarea
+            id="tripNotes"
+            label="Notes & Packing List"
+            placeholder="Rail pass tips, must-book restaurants, lens choices…"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
 
           <div className="wf-row" style={{ justifyContent: 'flex-end' }}>
-            <Button variant="ghost" onClick={() => navigate('/trips')}>Cancel</Button>
+            <Button variant="ghost" onClick={() => navigate('/trips')}>
+              Cancel
+            </Button>
             <Button type="submit" variant="primary" size="lg" loading={submitting}>
               {existing ? 'Save Changes' : 'Create Trip'}
             </Button>

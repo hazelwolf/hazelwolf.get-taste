@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { Plus } from 'lucide-react';
 import type { Trip, TripStatus } from '@wayfarer/shared';
-import { useApp } from '../context/AppContext';
+import { Plus } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 import { Button, Chip, EmptyState, Modal, TripCard } from '../components/ui';
+import { useApp } from '../context/AppContext';
 
 export const MyTripsPage: React.FC = () => {
   const { trips, deleteTrip, navigate, pushToast } = useApp();
@@ -61,7 +62,9 @@ export const MyTripsPage: React.FC = () => {
         onClose={() => setConfirmTrip(null)}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setConfirmTrip(null)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setConfirmTrip(null)}>
+              Cancel
+            </Button>
             <Button
               variant="destructive"
               onClick={() => {

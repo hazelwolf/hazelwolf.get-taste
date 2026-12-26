@@ -1,23 +1,24 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { Platform, type ViewStyle } from 'react-native';
 import {
   DEFAULT_THEME_ID,
   DESTINATIONS,
-  INITIAL_TRIPS,
-  SAMPLE_USER,
-  getThemeTokens,
-  toggleThemeMode,
   type Destination,
   type FilterState,
+  getThemeTokens,
+  INITIAL_TRIPS,
   type ItineraryItem,
+  SAMPLE_USER,
   type ShadowToken,
   type ThemeId,
   type ToastMessage,
   type ToastVariant,
   type Trip,
+  toggleThemeMode,
   type UserProfile,
   type WayfarerTokens,
 } from '@wayfarer/shared';
+import type React from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { Platform, type ViewStyle } from 'react-native';
 
 export type TabKey = 'home' | 'explore' | 'trips' | 'profile';
 
@@ -144,7 +145,10 @@ export const MobileProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setTrips((prev) =>
       prev.map((t) =>
         t.id === tripId
-          ? { ...t, itinerary: [...t.itinerary, nextItem].sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)) }
+          ? {
+              ...t,
+              itinerary: [...t.itinerary, nextItem].sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)),
+            }
           : t,
       ),
     );

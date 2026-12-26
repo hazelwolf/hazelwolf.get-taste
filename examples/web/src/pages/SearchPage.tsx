@@ -1,7 +1,8 @@
-import React, { useMemo } from 'react';
-import { filterDestinations, type FilterState } from '@wayfarer/shared';
-import { useApp } from '../context/AppContext';
+import { type FilterState, filterDestinations } from '@wayfarer/shared';
+import type React from 'react';
+import { useMemo } from 'react';
 import { Chip, DestinationCard, EmptyState } from '../components/ui';
+import { useApp } from '../context/AppContext';
 
 export const SearchPage: React.FC = () => {
   const { destinations, filters, setFilters, resetFilters, favorites, toggleFavorite, navigate } = useApp();
@@ -50,7 +51,11 @@ export const SearchPage: React.FC = () => {
             <Chip label={`"${filters.query}"`} selected onRemove={() => setFilters((f) => ({ ...f, query: '' }))} />
           )}
           {filters.region !== 'All' && (
-            <Chip label={`Region: ${filters.region}`} selected onRemove={() => setFilters((f) => ({ ...f, region: 'All' }))} />
+            <Chip
+              label={`Region: ${filters.region}`}
+              selected
+              onRemove={() => setFilters((f) => ({ ...f, region: 'All' }))}
+            />
           )}
           {filters.category !== 'All' && (
             <Chip
@@ -60,10 +65,18 @@ export const SearchPage: React.FC = () => {
             />
           )}
           {filters.maxPrice < 500 && (
-            <Chip label={`Up to $${filters.maxPrice}`} selected onRemove={() => setFilters((f) => ({ ...f, maxPrice: 500 }))} />
+            <Chip
+              label={`Up to $${filters.maxPrice}`}
+              selected
+              onRemove={() => setFilters((f) => ({ ...f, maxPrice: 500 }))}
+            />
           )}
           {filters.minRating > 0 && (
-            <Chip label={`${filters.minRating}+ ★`} selected onRemove={() => setFilters((f) => ({ ...f, minRating: 0 }))} />
+            <Chip
+              label={`${filters.minRating}+ ★`}
+              selected
+              onRemove={() => setFilters((f) => ({ ...f, minRating: 0 }))}
+            />
           )}
           <Chip label="Clear all" onClick={resetFilters} />
         </div>

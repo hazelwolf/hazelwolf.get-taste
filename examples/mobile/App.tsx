@@ -1,18 +1,18 @@
-import React from 'react';
-import { Platform, Pressable, SafeAreaView, StatusBar, Text, View, useWindowDimensions } from 'react-native';
-import { MobileProvider, shadowStyle, useMobile, type TabKey } from './src/context/MobileContext';
+import type React from 'react';
+import { Platform, Pressable, SafeAreaView, StatusBar, Text, useWindowDimensions, View } from 'react-native';
 import { Icon, type IconName } from './src/components/Icons';
 import { ToastBanner } from './src/components/UI';
-import { OnboardingScreen } from './src/screens/OnboardingScreen';
-import { HomeScreen } from './src/screens/HomeScreen';
-import { ExploreScreen } from './src/screens/ExploreScreen';
-import { DestinationDetailScreen } from './src/screens/DestinationDetailScreen';
-import { TripsScreen } from './src/screens/TripsScreen';
-import { TripItineraryScreen } from './src/screens/TripItineraryScreen';
+import { MobileProvider, shadowStyle, type TabKey, useMobile } from './src/context/MobileContext';
 import { AddTripScreen } from './src/screens/AddTripScreen';
+import { ComponentsScreen } from './src/screens/ComponentsScreen';
+import { DestinationDetailScreen } from './src/screens/DestinationDetailScreen';
+import { ExploreScreen } from './src/screens/ExploreScreen';
+import { HomeScreen } from './src/screens/HomeScreen';
+import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { SignInScreen } from './src/screens/SignInScreen';
-import { ComponentsScreen } from './src/screens/ComponentsScreen';
+import { TripItineraryScreen } from './src/screens/TripItineraryScreen';
+import { TripsScreen } from './src/screens/TripsScreen';
 
 const TABS: Array<{ key: TabKey; label: string; icon: IconName }> = [
   { key: 'home', label: 'Home', icon: 'home' },

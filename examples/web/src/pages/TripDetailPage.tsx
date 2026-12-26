@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Edit3, Plus } from 'lucide-react';
 import type { ItineraryCategory } from '@wayfarer/shared';
-import { useApp } from '../context/AppContext';
+import { ArrowLeft, Edit3, Plus } from 'lucide-react';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 import { Button, Chip, EmptyState, ErrorState, Input, ItineraryItemCard, Modal, Textarea } from '../components/ui';
+import { useApp } from '../context/AppContext';
 
 export const TripDetailPage: React.FC<{ id: string }> = ({ id }) => {
   const { trips, toggleItineraryItem, deleteItineraryItem, addItineraryItem, navigate, pushToast } = useApp();
@@ -73,7 +74,12 @@ export const TripDetailPage: React.FC<{ id: string }> = ({ id }) => {
           Back to My Trips
         </Button>
         <div className="wf-row">
-          <Button size="sm" variant="secondary" leftIcon={<Edit3 size={14} />} onClick={() => navigate(`/trips/${trip.id}/edit`)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            leftIcon={<Edit3 size={14} />}
+            onClick={() => navigate(`/trips/${trip.id}/edit`)}
+          >
             Edit Trip
           </Button>
           <Button size="sm" variant="primary" leftIcon={<Plus size={14} />} onClick={() => setAddOpen(true)}>
@@ -89,11 +95,14 @@ export const TripDetailPage: React.FC<{ id: string }> = ({ id }) => {
         <div className="wf-hero-content" style={{ minHeight: 240, padding: 'var(--wf-space-lg)' }}>
           <div className="wf-row" style={{ gap: 'var(--wf-space-xs)' }}>
             <span className="wf-badge success">{trip.status}</span>
-            <span style={{ fontSize: 'var(--wf-text-xs)' }}>{trip.startDate} → {trip.endDate}</span>
+            <span style={{ fontSize: 'var(--wf-text-xs)' }}>
+              {trip.startDate} → {trip.endDate}
+            </span>
           </div>
           <h1 style={{ fontSize: 'var(--wf-text-xxl)' }}>{trip.title}</h1>
           <p className="wf-hero-sub" style={{ fontSize: 'var(--wf-text-sm)' }}>
-            {trip.destinationLabel} · {trip.travelers} travelers · ${totalSpent.toLocaleString()} planned of ${trip.budget.toLocaleString()} budget ({trip.itinerary.length} items)
+            {trip.destinationLabel} · {trip.travelers} travelers · ${totalSpent.toLocaleString()} planned of $
+            {trip.budget.toLocaleString()} budget ({trip.itinerary.length} items)
           </p>
         </div>
       </section>
@@ -107,7 +116,11 @@ export const TripDetailPage: React.FC<{ id: string }> = ({ id }) => {
 
       {/* Day Filter Chips */}
       <div className="wf-chips">
-        <Chip label={`All Days (${trip.itinerary.length})`} selected={dayFilter === 'all'} onClick={() => setDayFilter('all')} />
+        <Chip
+          label={`All Days (${trip.itinerary.length})`}
+          selected={dayFilter === 'all'}
+          onClick={() => setDayFilter('all')}
+        />
         {days.map((d) => (
           <Chip
             key={d}
@@ -147,23 +160,55 @@ export const TripDetailPage: React.FC<{ id: string }> = ({ id }) => {
         onClose={() => setAddOpen(false)}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setAddOpen(false)}>Cancel</Button>
-            <Button variant="primary" onClick={submitItem}>Save Stop</Button>
+            <Button variant="ghost" onClick={() => setAddOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={submitItem}>
+              Save Stop
+            </Button>
           </>
         }
       >
         <form onSubmit={submitItem} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-sm)' }}>
-          <Input id="itTitle" label="Title *" placeholder="Sunset cable car" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} error={formError} />
-          <Input id="itLoc" label="Location" placeholder="Ortisei Station" value={newLocation} onChange={(e) => setNewLocation(e.target.value)} />
+          <Input
+            id="itTitle"
+            label="Title *"
+            placeholder="Sunset cable car"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            error={formError}
+          />
+          <Input
+            id="itLoc"
+            label="Location"
+            placeholder="Ortisei Station"
+            value={newLocation}
+            onChange={(e) => setNewLocation(e.target.value)}
+          />
           <div className="wf-form-grid">
-            <Input id="itDay" label="Day" type="number" min={1} max={14} value={newDay} onChange={(e) => setNewDay(Number(e.target.value))} />
+            <Input
+              id="itDay"
+              label="Day"
+              type="number"
+              min={1}
+              max={14}
+              value={newDay}
+              onChange={(e) => setNewDay(Number(e.target.value))}
+            />
             <Input id="itTime" label="Time" type="time" value={newTime} onChange={(e) => setNewTime(e.target.value)} />
           </div>
           <div className="wf-form-grid">
             <div className="wf-field">
-              <label className="wf-label" htmlFor="itCat">Category</label>
+              <label className="wf-label" htmlFor="itCat">
+                Category
+              </label>
               <div className="wf-input-wrap">
-                <select id="itCat" className="wf-select" value={newCategory} onChange={(e) => setNewCategory(e.target.value as ItineraryCategory)}>
+                <select
+                  id="itCat"
+                  className="wf-select"
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value as ItineraryCategory)}
+                >
                   <option value="activity">Activity</option>
                   <option value="dining">Dining</option>
                   <option value="stay">Stay</option>
@@ -172,10 +217,23 @@ export const TripDetailPage: React.FC<{ id: string }> = ({ id }) => {
                 </select>
               </div>
             </div>
-            <Input id="itCost" label="Cost (USD)" type="number" min={0} value={newCost} onChange={(e) => setNewCost(Number(e.target.value))} />
+            <Input
+              id="itCost"
+              label="Cost (USD)"
+              type="number"
+              min={0}
+              value={newCost}
+              onChange={(e) => setNewCost(Number(e.target.value))}
+            />
           </div>
           <Input id="itDur" label="Duration" value={newDuration} onChange={(e) => setNewDuration(e.target.value)} />
-          <Textarea id="itNotes" label="Notes" placeholder="Ticket confirmation or packing tips…" value={newNotes} onChange={(e) => setNewNotes(e.target.value)} />
+          <Textarea
+            id="itNotes"
+            label="Notes"
+            placeholder="Ticket confirmation or packing tips…"
+            value={newNotes}
+            onChange={(e) => setNewNotes(e.target.value)}
+          />
         </form>
       </Modal>
     </>

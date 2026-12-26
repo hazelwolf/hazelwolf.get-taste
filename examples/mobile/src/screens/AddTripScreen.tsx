@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { TripStatus } from '@wayfarer/shared';
-import { useMobile } from '../context/MobileContext';
-import { RNButton, RNChip, RNInput } from '../components/UI';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Icon } from '../components/Icons';
+import { RNButton, RNChip, RNInput } from '../components/UI';
+import { useMobile } from '../context/MobileContext';
 
 export const AddTripScreen: React.FC = () => {
   const { tokens, destinations, createTrip, push, goBack, showToast } = useMobile();
@@ -49,20 +50,39 @@ export const AddTripScreen: React.FC = () => {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <View style={{ padding: s.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: c.border }}>
+      <View
+        style={{
+          padding: s.md,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          borderBottomWidth: 1,
+          borderBottomColor: c.border,
+        }}
+      >
         <Pressable onPress={goBack} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Icon name="close" size={20} color={c.text} />
           <Text style={{ fontWeight: tokens.fonts.weights.semibold, color: c.text }}>Cancel</Text>
         </Pressable>
-        <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>New Trip</Text>
+        <Text style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}>
+          New Trip
+        </Text>
         <View style={{ width: 60 }} />
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: s.md, gap: s.md, paddingBottom: s.xl }}>
-        <RNInput label="Trip Title *" placeholder="e.g. Kyoto Spring Getaway" value={title} onChangeText={setTitle} error={error} />
+        <RNInput
+          label="Trip Title *"
+          placeholder="e.g. Kyoto Spring Getaway"
+          value={title}
+          onChangeText={setTitle}
+          error={error}
+        />
 
         <View style={{ gap: s.xs }}>
-          <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.textDim }}>
+          <Text
+            style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.textDim }}
+          >
             Destination
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: s.xs }}>
@@ -91,12 +111,19 @@ export const AddTripScreen: React.FC = () => {
         </View>
 
         <View style={{ gap: s.xs }}>
-          <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.textDim }}>
+          <Text
+            style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.textDim }}
+          >
             Status
           </Text>
           <View style={{ flexDirection: 'row', gap: s.xs }}>
             {(['upcoming', 'planning', 'draft'] as TripStatus[]).map((st) => (
-              <RNChip key={st} label={st[0].toUpperCase() + st.slice(1)} selected={status === st} onPress={() => setStatus(st)} />
+              <RNChip
+                key={st}
+                label={st[0].toUpperCase() + st.slice(1)}
+                selected={status === st}
+                onPress={() => setStatus(st)}
+              />
             ))}
           </View>
         </View>

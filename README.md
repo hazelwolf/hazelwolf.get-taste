@@ -76,3 +76,18 @@ Individual commands:
 **Hidden Components showcase:**
 - Web: open `/components`, press **`Shift+C`**, or select **Components** from the profile dropdown / footer.
 - Mobile: open **Profile & Settings → Components Showcase (Hidden)**.
+
+## Development Checks & Hooks
+
+This repo mirrors the `hazelwolf.tools` pre-commit setup with secret scanning (`gitleaks`, `detect-private-key`), Python linting/formatting (`ruff`), JS/TS/CSS/JSON linting/formatting (`biome`), TypeScript typechecking, and automatic AI `Co-authored-by:` commit trailers.
+
+```bash
+pre-commit install --hook-type pre-commit --hook-type prepare-commit-msg --install-hooks
+pre-commit run --all-files   # run all checks manually
+npm run check                # biome check + TypeScript typecheck
+```
+
+The `prepare-commit-msg` hook ([scripts/prepare-commit-msg.sh](./scripts/prepare-commit-msg.sh)) automatically appends a `Co-authored-by:` trailer when committing from Antigravity, Claude Code, Cursor, Codex, or Gemini CLI (without duplicating an existing trailer).
+- Override manually: `CO_AUTHOR="Name <email@example.com>" git commit -m "..."`
+- Set a repo default: `git config hazelwolf.coauthor "Name <email@example.com>"`
+- Opt out for a single commit: `NO_COAUTHOR=1 git commit -m "..."`
