@@ -190,6 +190,8 @@ export const RNChip: React.FC<{
     <Pressable
       disabled={disabled}
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: Boolean(selected), disabled: Boolean(disabled) }}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -213,7 +215,7 @@ export const RNChip: React.FC<{
         {label}
       </Text>
       {removable && onRemove ? (
-        <Pressable onPress={onRemove}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${label}`} onPress={onRemove}>
           <Icon name="close" size={12} color={selected ? c.accentInk : c.textDim} />
         </Pressable>
       ) : null}
@@ -240,76 +242,81 @@ export const DestinationCard: React.FC<{
       style={{
         width: variant === 'carousel' ? width || 260 : '100%',
         borderRadius: tokens.radii.lg,
-        overflow: 'hidden',
         ...surfaceCardStyle(tokens),
       }}
     >
-      <View style={{ height: variant === 'carousel' ? 168 : 150, position: 'relative' }}>
-        <Image source={{ uri: destination.heroImage }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-        <View
-          style={{
-            position: 'absolute',
-            top: s.xs,
-            left: s.xs,
-            paddingHorizontal: s.xs,
-            paddingVertical: 3,
-            borderRadius: tokens.radii.pill,
-            backgroundColor: c.glass,
-          }}
-        >
-          <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.text, fontWeight: tokens.fonts.weights.semibold }}>
-            {destination.category}
-          </Text>
-        </View>
-        <Pressable
-          onPress={onToggleFavorite}
-          style={{
-            position: 'absolute',
-            top: s.xs,
-            right: s.xs,
-            width: 32,
-            height: 32,
-            borderRadius: tokens.radii.pill,
-            backgroundColor: c.glass,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon name="heart" size={16} color={c.text} filled={isFavorite} />
-        </Pressable>
-      </View>
-      <View style={{ padding: s.sm, gap: s.xxs }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text
-            style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}
-            numberOfLines={1}
+      <View style={{ borderRadius: Math.max(0, tokens.radii.lg - 1), overflow: 'hidden' }}>
+        <View style={{ height: variant === 'carousel' ? 168 : 150, position: 'relative' }}>
+          <Image source={{ uri: destination.heroImage }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+          <View
+            style={{
+              position: 'absolute',
+              top: s.xs,
+              left: s.xs,
+              paddingHorizontal: s.xs,
+              paddingVertical: 3,
+              borderRadius: tokens.radii.pill,
+              backgroundColor: c.glass,
+            }}
           >
-            {destination.name}
-          </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-            <Icon name="star" size={13} color={c.warning} filled />
-            <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.text }}>
-              {destination.rating.toFixed(1)}
+            <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.text, fontWeight: tokens.fonts.weights.semibold }}>
+              {destination.category}
             </Text>
           </View>
+          <Pressable
+            onPress={onToggleFavorite}
+            style={{
+              position: 'absolute',
+              top: s.xs,
+              right: s.xs,
+              width: 32,
+              height: 32,
+              borderRadius: tokens.radii.pill,
+              backgroundColor: c.glass,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="heart" size={16} color={c.text} filled={isFavorite} />
+          </Pressable>
         </View>
-        <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }} numberOfLines={1}>
-          {destination.country} · {destination.region}
-        </Text>
-        <Text
-          style={{
-            fontSize: tokens.fonts.sizes.sm,
-            fontWeight: tokens.fonts.weights.bold,
-            color: c.text,
-            marginTop: 2,
-          }}
-        >
-          ${destination.pricePerNight}
-          <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.regular, color: c.textDim }}>
-            {' '}
-            / night
+        <View style={{ padding: s.sm, gap: s.xxs }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text
+              style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}
+              numberOfLines={1}
+            >
+              {destination.name}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+              <Icon name="star" size={13} color={c.warning} filled />
+              <Text
+                style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.text }}
+              >
+                {destination.rating.toFixed(1)}
+              </Text>
+            </View>
+          </View>
+          <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }} numberOfLines={1}>
+            {destination.country} · {destination.region}
           </Text>
-        </Text>
+          <Text
+            style={{
+              fontSize: tokens.fonts.sizes.sm,
+              fontWeight: tokens.fonts.weights.bold,
+              color: c.text,
+              marginTop: 2,
+            }}
+          >
+            ${destination.pricePerNight}
+            <Text
+              style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.regular, color: c.textDim }}
+            >
+              {' '}
+              / night
+            </Text>
+          </Text>
+        </View>
       </View>
     </Pressable>
   );
@@ -327,53 +334,59 @@ export const TripCard: React.FC<{ trip: Trip; onPress: () => void }> = ({ trip, 
     <Pressable
       onPress={onPress}
       style={{
-        flexDirection: 'row',
         borderRadius: tokens.radii.lg,
-        overflow: 'hidden',
-        padding: s.xs,
-        gap: s.sm,
         ...surfaceCardStyle(tokens),
       }}
     >
-      <Image
-        source={{ uri: trip.coverImage }}
-        style={{ width: 88, height: 88, borderRadius: tokens.radii.md }}
-        resizeMode="cover"
-      />
-      <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 2 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: s.xs }}>
-          <Text
-            style={{ flex: 1, fontSize: tokens.fonts.sizes.sm, fontWeight: tokens.fonts.weights.bold, color: c.text }}
-            numberOfLines={1}
-          >
-            {trip.title}
-          </Text>
-          <View
-            style={{
-              backgroundColor: badgeBg,
-              paddingHorizontal: s.xs,
-              paddingVertical: 2,
-              borderRadius: tokens.radii.pill,
-            }}
-          >
+      <View
+        style={{
+          flexDirection: 'row',
+          borderRadius: Math.max(0, tokens.radii.lg - 1),
+          overflow: 'hidden',
+          padding: s.xs,
+          gap: s.sm,
+        }}
+      >
+        <Image
+          source={{ uri: trip.coverImage }}
+          style={{ width: 88, height: 88, borderRadius: tokens.radii.md }}
+          resizeMode="cover"
+        />
+        <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 2 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: s.xs }}>
             <Text
+              style={{ flex: 1, fontSize: tokens.fonts.sizes.sm, fontWeight: tokens.fonts.weights.bold, color: c.text }}
+              numberOfLines={1}
+            >
+              {trip.title}
+            </Text>
+            <View
               style={{
-                fontSize: 10,
-                fontWeight: tokens.fonts.weights.bold,
-                color: badgeFg,
-                textTransform: 'uppercase',
+                backgroundColor: badgeBg,
+                paddingHorizontal: s.xs,
+                paddingVertical: 2,
+                borderRadius: tokens.radii.pill,
               }}
             >
-              {trip.status}
-            </Text>
+              <Text
+                style={{
+                  fontSize: 10,
+                  fontWeight: tokens.fonts.weights.bold,
+                  color: badgeFg,
+                  textTransform: 'uppercase',
+                }}
+              >
+                {trip.status}
+              </Text>
+            </View>
           </View>
+          <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }} numberOfLines={1}>
+            {trip.destinationLabel}
+          </Text>
+          <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }}>
+            {trip.startDate} · {trip.itinerary.length} stops · ${trip.budget.toLocaleString()}
+          </Text>
         </View>
-        <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }} numberOfLines={1}>
-          {trip.destinationLabel}
-        </Text>
-        <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }}>
-          {trip.startDate} · {trip.itinerary.length} stops · ${trip.budget.toLocaleString()}
-        </Text>
       </View>
     </Pressable>
   );
@@ -899,7 +912,7 @@ export const ThemeStyleSheet: React.FC<{
             padding: s.lg,
             gap: s.md,
             maxHeight: '85%',
-            ...shadowStyle(tokens.shadows.lg),
+            ...shadowStyle(tokens.surface.popoverShadow),
           }}
         >
           <View style={{ alignItems: 'center' }}>

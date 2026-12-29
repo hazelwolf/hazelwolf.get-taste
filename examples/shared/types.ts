@@ -19,6 +19,7 @@ export interface SurfaceTokens {
   cardHoverShadow: ShadowToken;
   headerBg: string;
   headerShadow: ShadowToken;
+  popoverShadow: ShadowToken;
 }
 
 export interface StylePresetOption<T extends string> {

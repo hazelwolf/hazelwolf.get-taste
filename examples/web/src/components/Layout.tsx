@@ -47,6 +47,8 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [styleOpen, setStyleOpen] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const styleWrapRef = useRef<HTMLDivElement>(null);
   const [headerSearch, setHeaderSearch] = useState(filters.query);
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -75,6 +77,27 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
     };
   }, [styleOpen]);
 
+  useEffect(() => {
+    const shell = shellRef.current;
+    const header = headerRef.current;
+    if (!shell || !header) return;
+
+    const updateHeaderHeight = () => {
+      const height = Math.ceil(header.getBoundingClientRect().height);
+      shell.style.setProperty('--wf-header-height', `${height}px`);
+    };
+
+    updateHeaderHeight();
+
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHeaderHeight) : null;
+    observer?.observe(header);
+    window.addEventListener('resize', updateHeaderHeight);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateHeaderHeight);
+    };
+  }, []);
+
   const onSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFilters((f) => ({ ...f, query: headerSearch }));
@@ -97,9 +120,9 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
   };
 
   return (
-    <div className="wf-shell">
+    <div className="wf-shell" ref={shellRef}>
       {/* Header */}
-      <header className="wf-header">
+      <header className="wf-header" ref={headerRef}>
         <div className="wf-header-inner">
           {showSidebar && (
             <Button

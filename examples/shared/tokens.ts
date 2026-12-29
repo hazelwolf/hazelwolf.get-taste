@@ -122,6 +122,7 @@ function buildSurfaceTokens(
       cardHoverShadow: NO_SHADOW,
       headerBg: solid,
       headerShadow: NO_SHADOW,
+      popoverShadow: NO_SHADOW,
     };
   }
   if (style === 'elevated') {
@@ -135,6 +136,7 @@ function buildSurfaceTokens(
       cardHoverShadow: shadows.lg,
       headerBg: solid,
       headerShadow: shadows.sm,
+      popoverShadow: shadows.lg,
     };
   }
   return {
@@ -146,6 +148,7 @@ function buildSurfaceTokens(
     cardHoverShadow: shadows.md,
     headerBg: colors.glass,
     headerShadow: NO_SHADOW,
+    popoverShadow: shadows.lg,
   };
 }
 
@@ -822,5 +825,6 @@ export function tokensToCssVars(tokens: WayfarerTokens): Record<string, string> 
     '--wf-card-hover-shadow': tokens.surface.cardHoverShadow.css,
     '--wf-header-bg': tokens.surface.headerBg,
     '--wf-header-shadow': tokens.surface.headerShadow.css,
+    '--wf-popover-shadow': tokens.surface.popoverShadow.css,
   };
 }
