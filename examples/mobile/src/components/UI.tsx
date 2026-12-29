@@ -186,40 +186,89 @@ export const RNChip: React.FC<{
 }> = ({ label, selected, disabled, onPress, removable, onRemove }) => {
   const { tokens } = useMobile();
   const c = tokens.colors;
-  return (
-    <Pressable
-      disabled={disabled}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected: Boolean(selected), disabled: Boolean(disabled) }}
+  const hasPress = Boolean(onPress);
+  const hasRemove = Boolean(removable && onRemove);
+  const state = { selected: Boolean(selected), disabled: Boolean(disabled) };
+  const fg = selected ? c.accentInk : c.textDim;
+
+  const containerStyle = {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: tokens.spacing.xxs,
+    paddingHorizontal: tokens.spacing.sm,
+    paddingVertical: tokens.spacing.xxs + 2,
+    borderRadius: tokens.radii.pill,
+    backgroundColor: selected ? c.accent : c.surface,
+    borderWidth: 1,
+    borderColor: selected ? c.accent : c.border,
+    opacity: disabled ? 0.45 : 1,
+  };
+
+  const labelNode = (
+    <Text
       style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: tokens.spacing.xxs,
-        paddingHorizontal: tokens.spacing.sm,
-        paddingVertical: tokens.spacing.xxs + 2,
-        borderRadius: tokens.radii.pill,
-        backgroundColor: selected ? c.accent : c.surface,
-        borderWidth: 1,
-        borderColor: selected ? c.accent : c.border,
-        opacity: disabled ? 0.45 : 1,
+        fontSize: tokens.fonts.sizes.xs,
+        fontWeight: tokens.fonts.weights.medium,
+        color: fg,
       }}
     >
-      <Text
-        style={{
-          fontSize: tokens.fonts.sizes.xs,
-          fontWeight: tokens.fonts.weights.medium,
-          color: selected ? c.accentInk : c.textDim,
-        }}
-      >
-        {label}
-      </Text>
-      {removable && onRemove ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${label}`} onPress={onRemove}>
-          <Icon name="close" size={12} color={selected ? c.accentInk : c.textDim} />
+      {label}
+    </Text>
+  );
+
+  if (hasPress && hasRemove) {
+    return (
+      <View style={containerStyle}>
+        <Pressable disabled={disabled} onPress={onPress} accessibilityRole="button" accessibilityState={state}>
+          {labelNode}
         </Pressable>
-      ) : null}
-    </Pressable>
+        <Pressable
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={`Remove ${label}`}
+          accessibilityState={{ disabled: Boolean(disabled) }}
+          onPress={onRemove}
+        >
+          <Icon name="close" size={12} color={fg} />
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (hasPress) {
+    return (
+      <Pressable
+        disabled={disabled}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityState={state}
+        style={containerStyle}
+      >
+        {labelNode}
+      </Pressable>
+    );
+  }
+
+  if (hasRemove) {
+    return (
+      <Pressable
+        disabled={disabled}
+        onPress={onRemove}
+        accessibilityRole="button"
+        accessibilityLabel={`Remove ${label}`}
+        accessibilityState={state}
+        style={containerStyle}
+      >
+        {labelNode}
+        <Icon name="close" size={12} color={fg} />
+      </Pressable>
+    );
+  }
+
+  return (
+    <View accessible accessibilityState={state} style={containerStyle}>
+      {labelNode}
+    </View>
   );
 };
 
