@@ -1,6 +1,7 @@
-import { CATEGORIES, REGIONS } from '@wayfarer/shared';
+import { CATEGORIES, getThemeTokens, REGIONS, THEME_LIST, type ThemeId } from '@wayfarer/shared';
 import {
   Briefcase,
+  ChevronDown,
   Compass,
   Layers,
   LogIn,
@@ -14,8 +15,9 @@ import {
   User,
 } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { StyleOptionsControls } from './StyleOptionsControls';
 import { Button, Chip, Input } from './ui';
 
 export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode }> = ({
@@ -25,6 +27,10 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
   const {
     path,
     navigate,
+    themeId,
+    setThemeId,
+    styleOptions,
+    isDefaultStyle,
     tokens,
     toggleMode,
     filters,
@@ -40,10 +46,57 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
   } = useApp();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const styleWrapRef = useRef<HTMLDivElement>(null);
   const [headerSearch, setHeaderSearch] = useState(filters.query);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterError, setNewsletterError] = useState('');
   const [newsletterBusy, setNewsletterBusy] = useState(false);
+
+  const placeholderThemes = THEME_LIST.filter((t) => t.isPlaceholder);
+  const lightThemes = THEME_LIST.filter((t) => !t.isPlaceholder && t.mode === 'light');
+  const darkThemes = THEME_LIST.filter((t) => !t.isPlaceholder && t.mode === 'dark');
+
+  useEffect(() => {
+    if (!styleOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (styleWrapRef.current && !styleWrapRef.current.contains(e.target as Node)) {
+        setStyleOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setStyleOpen(false);
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [styleOpen]);
+
+  useEffect(() => {
+    const shell = shellRef.current;
+    const header = headerRef.current;
+    if (!shell || !header) return;
+
+    const updateHeaderHeight = () => {
+      const height = Math.ceil(header.getBoundingClientRect().height);
+      shell.style.setProperty('--wf-header-height', `${height}px`);
+    };
+
+    updateHeaderHeight();
+
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHeaderHeight) : null;
+    observer?.observe(header);
+    window.addEventListener('resize', updateHeaderHeight);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateHeaderHeight);
+    };
+  }, []);
 
   const onSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,9 +120,9 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
   };
 
   return (
-    <div className="wf-shell">
+    <div className="wf-shell" ref={shellRef}>
       {/* Header */}
-      <header className="wf-header">
+      <header className="wf-header" ref={headerRef}>
         <div className="wf-header-inner">
           {showSidebar && (
             <Button
@@ -130,9 +183,78 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
           </form>
 
           <div className="wf-header-actions">
-            <span className="wf-theme-pill" title="Active tokens theme">
-              {tokens.name}
-            </span>
+            <label className="wf-theme-select-wrap" title="Switch active theme">
+              <span className="wf-theme-dot" style={{ background: tokens.colors.accent }} aria-hidden="true" />
+              <select
+                className="wf-theme-select"
+                aria-label="Switch theme"
+                value={themeId}
+                onChange={(e) => {
+                  const nextId = e.target.value as ThemeId;
+                  const next = getThemeTokens(nextId);
+                  setThemeId(next.id);
+                  pushToast('info', `Theme: ${next.name}`, `${next.mode.toUpperCase()} mode applied`);
+                }}
+              >
+                <optgroup label="Placeholder">
+                  {placeholderThemes.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Light Themes">
+                  {lightThemes.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Dark Themes">
+                  {darkThemes.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+              <ChevronDown size={13} className="wf-theme-chevron" aria-hidden="true" />
+            </label>
+
+            <div className="wf-menu-wrap wf-style-menu-wrap" ref={styleWrapRef}>
+              <Button
+                size="sm"
+                variant={!isDefaultStyle || styleOpen ? 'primary' : 'secondary'}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setStyleOpen((v) => !v);
+                }}
+                aria-expanded={styleOpen}
+                aria-label="Customize surface, radius, and density"
+                title="Customize surface, radius, and density"
+                leftIcon={<SlidersHorizontal size={14} />}
+              >
+                <span className="wf-style-btn-label">Style</span>
+              </Button>
+
+              {styleOpen && (
+                <div className="wf-style-popover" role="dialog" aria-label="Style presets">
+                  <StyleOptionsControls compact />
+                  <div className="wf-dropdown-divider" />
+                  <button
+                    type="button"
+                    className="wf-dropdown-item subtle"
+                    onClick={() => {
+                      setStyleOpen(false);
+                      navigate('/components');
+                    }}
+                  >
+                    <Layers size={14} /> Inspect all states (/components)
+                  </button>
+                </div>
+              )}
+            </div>
+
             <Button
               size="sm"
               variant="secondary"
@@ -148,11 +270,14 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
               <button
                 type="button"
                 className="wf-avatar-btn"
-                onClick={() => setMenuOpen((v) => !v)}
+                onClick={() => {
+                  setStyleOpen(false);
+                  setMenuOpen((v) => !v);
+                }}
                 aria-label="Profile menu"
               >
                 <span className="wf-avatar">{isSignedIn ? user.initials : '?'}</span>
-                <span style={{ fontSize: 'var(--wf-text-xs)', fontWeight: 600 }}>
+                <span className="wf-avatar-name" style={{ fontSize: 'var(--wf-text-xs)', fontWeight: 600 }}>
                   {isSignedIn ? user.name.split(' ')[0] : 'Guest'}
                 </span>
               </button>
@@ -459,7 +584,8 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
         <div className="wf-footer-bottom">
           <span>© 2027 Wayfarer Trip Planner · Powered by @wayfarer/shared tokens</span>
           <span>
-            Active Theme: {tokens.name} ({tokens.mode})
+            Active Theme: {tokens.name} ({tokens.mode}) · {styleOptions.surface} / {styleOptions.radius} /{' '}
+            {styleOptions.density}
           </span>
         </div>
       </footer>

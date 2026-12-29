@@ -1,8 +1,12 @@
 import {
   CATEGORIES,
+  DENSITY_OPTIONS,
   type Destination,
   type ItineraryItem,
+  RADIUS_OPTIONS,
   REGIONS,
+  SURFACE_OPTIONS,
+  THEME_LIST,
   type ToastMessage,
   type Trip,
 } from '@wayfarer/shared';
@@ -12,6 +16,7 @@ import {
   ActivityIndicator,
   Image,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -19,7 +24,7 @@ import {
   type TextInputProps,
   View,
 } from 'react-native';
-import { shadowStyle, useMobile } from '../context/MobileContext';
+import { shadowStyle, surfaceCardStyle, useMobile } from '../context/MobileContext';
 import { Icon, type IconName } from './Icons';
 
 /* ---------------- RNButton ---------------- */
@@ -181,38 +186,89 @@ export const RNChip: React.FC<{
 }> = ({ label, selected, disabled, onPress, removable, onRemove }) => {
   const { tokens } = useMobile();
   const c = tokens.colors;
-  return (
-    <Pressable
-      disabled={disabled}
-      onPress={onPress}
+  const hasPress = Boolean(onPress);
+  const hasRemove = Boolean(removable && onRemove);
+  const state = { selected: Boolean(selected), disabled: Boolean(disabled) };
+  const fg = selected ? c.accentInk : c.textDim;
+
+  const containerStyle = {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: tokens.spacing.xxs,
+    paddingHorizontal: tokens.spacing.sm,
+    paddingVertical: tokens.spacing.xxs + 2,
+    borderRadius: tokens.radii.pill,
+    backgroundColor: selected ? c.accent : c.surface,
+    borderWidth: 1,
+    borderColor: selected ? c.accent : c.border,
+    opacity: disabled ? 0.45 : 1,
+  };
+
+  const labelNode = (
+    <Text
       style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: tokens.spacing.xxs,
-        paddingHorizontal: tokens.spacing.sm,
-        paddingVertical: tokens.spacing.xxs + 2,
-        borderRadius: tokens.radii.pill,
-        backgroundColor: selected ? c.accent : c.surface,
-        borderWidth: 1,
-        borderColor: selected ? c.accent : c.border,
-        opacity: disabled ? 0.45 : 1,
+        fontSize: tokens.fonts.sizes.xs,
+        fontWeight: tokens.fonts.weights.medium,
+        color: fg,
       }}
     >
-      <Text
-        style={{
-          fontSize: tokens.fonts.sizes.xs,
-          fontWeight: tokens.fonts.weights.medium,
-          color: selected ? c.accentInk : c.textDim,
-        }}
-      >
-        {label}
-      </Text>
-      {removable && onRemove ? (
-        <Pressable onPress={onRemove}>
-          <Icon name="close" size={12} color={selected ? c.accentInk : c.textDim} />
+      {label}
+    </Text>
+  );
+
+  if (hasPress && hasRemove) {
+    return (
+      <View style={containerStyle}>
+        <Pressable disabled={disabled} onPress={onPress} accessibilityRole="button" accessibilityState={state}>
+          {labelNode}
         </Pressable>
-      ) : null}
-    </Pressable>
+        <Pressable
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={`Remove ${label}`}
+          accessibilityState={{ disabled: Boolean(disabled) }}
+          onPress={onRemove}
+        >
+          <Icon name="close" size={12} color={fg} />
+        </Pressable>
+      </View>
+    );
+  }
+
+  if (hasPress) {
+    return (
+      <Pressable
+        disabled={disabled}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityState={state}
+        style={containerStyle}
+      >
+        {labelNode}
+      </Pressable>
+    );
+  }
+
+  if (hasRemove) {
+    return (
+      <Pressable
+        disabled={disabled}
+        onPress={onRemove}
+        accessibilityRole="button"
+        accessibilityLabel={`Remove ${label}`}
+        accessibilityState={state}
+        style={containerStyle}
+      >
+        {labelNode}
+        <Icon name="close" size={12} color={fg} />
+      </Pressable>
+    );
+  }
+
+  return (
+    <View accessible accessibilityState={state} style={containerStyle}>
+      {labelNode}
+    </View>
   );
 };
 
@@ -234,80 +290,82 @@ export const DestinationCard: React.FC<{
       onPress={onPress}
       style={{
         width: variant === 'carousel' ? width || 260 : '100%',
-        backgroundColor: c.bgElevated,
         borderRadius: tokens.radii.lg,
-        borderWidth: 1,
-        borderColor: c.borderFrost,
-        overflow: 'hidden',
-        ...shadowStyle(tokens.shadows.sm),
+        ...surfaceCardStyle(tokens),
       }}
     >
-      <View style={{ height: variant === 'carousel' ? 168 : 150, position: 'relative' }}>
-        <Image source={{ uri: destination.heroImage }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-        <View
-          style={{
-            position: 'absolute',
-            top: s.xs,
-            left: s.xs,
-            paddingHorizontal: s.xs,
-            paddingVertical: 3,
-            borderRadius: tokens.radii.pill,
-            backgroundColor: c.glass,
-          }}
-        >
-          <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.text, fontWeight: tokens.fonts.weights.semibold }}>
-            {destination.category}
-          </Text>
-        </View>
-        <Pressable
-          onPress={onToggleFavorite}
-          style={{
-            position: 'absolute',
-            top: s.xs,
-            right: s.xs,
-            width: 32,
-            height: 32,
-            borderRadius: tokens.radii.pill,
-            backgroundColor: c.glass,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon name="heart" size={16} color={c.text} filled={isFavorite} />
-        </Pressable>
-      </View>
-      <View style={{ padding: s.sm, gap: s.xxs }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text
-            style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}
-            numberOfLines={1}
+      <View style={{ borderRadius: Math.max(0, tokens.radii.lg - 1), overflow: 'hidden' }}>
+        <View style={{ height: variant === 'carousel' ? 168 : 150, position: 'relative' }}>
+          <Image source={{ uri: destination.heroImage }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+          <View
+            style={{
+              position: 'absolute',
+              top: s.xs,
+              left: s.xs,
+              paddingHorizontal: s.xs,
+              paddingVertical: 3,
+              borderRadius: tokens.radii.pill,
+              backgroundColor: c.glass,
+            }}
           >
-            {destination.name}
-          </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-            <Icon name="star" size={13} color={c.warning} filled />
-            <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.text }}>
-              {destination.rating.toFixed(1)}
+            <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.text, fontWeight: tokens.fonts.weights.semibold }}>
+              {destination.category}
             </Text>
           </View>
+          <Pressable
+            onPress={onToggleFavorite}
+            style={{
+              position: 'absolute',
+              top: s.xs,
+              right: s.xs,
+              width: 32,
+              height: 32,
+              borderRadius: tokens.radii.pill,
+              backgroundColor: c.glass,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="heart" size={16} color={c.text} filled={isFavorite} />
+          </Pressable>
         </View>
-        <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }} numberOfLines={1}>
-          {destination.country} · {destination.region}
-        </Text>
-        <Text
-          style={{
-            fontSize: tokens.fonts.sizes.sm,
-            fontWeight: tokens.fonts.weights.bold,
-            color: c.text,
-            marginTop: 2,
-          }}
-        >
-          ${destination.pricePerNight}
-          <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.regular, color: c.textDim }}>
-            {' '}
-            / night
+        <View style={{ padding: s.sm, gap: s.xxs }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text
+              style={{ fontSize: tokens.fonts.sizes.md, fontWeight: tokens.fonts.weights.bold, color: c.text }}
+              numberOfLines={1}
+            >
+              {destination.name}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+              <Icon name="star" size={13} color={c.warning} filled />
+              <Text
+                style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.text }}
+              >
+                {destination.rating.toFixed(1)}
+              </Text>
+            </View>
+          </View>
+          <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }} numberOfLines={1}>
+            {destination.country} · {destination.region}
           </Text>
-        </Text>
+          <Text
+            style={{
+              fontSize: tokens.fonts.sizes.sm,
+              fontWeight: tokens.fonts.weights.bold,
+              color: c.text,
+              marginTop: 2,
+            }}
+          >
+            ${destination.pricePerNight}
+            <Text
+              style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.regular, color: c.textDim }}
+            >
+              {' '}
+              / night
+            </Text>
+          </Text>
+        </View>
       </View>
     </Pressable>
   );
@@ -325,56 +383,59 @@ export const TripCard: React.FC<{ trip: Trip; onPress: () => void }> = ({ trip, 
     <Pressable
       onPress={onPress}
       style={{
-        flexDirection: 'row',
-        backgroundColor: c.bgElevated,
         borderRadius: tokens.radii.lg,
-        borderWidth: 1,
-        borderColor: c.borderFrost,
-        overflow: 'hidden',
-        padding: s.xs,
-        gap: s.sm,
-        ...shadowStyle(tokens.shadows.sm),
+        ...surfaceCardStyle(tokens),
       }}
     >
-      <Image
-        source={{ uri: trip.coverImage }}
-        style={{ width: 88, height: 88, borderRadius: tokens.radii.md }}
-        resizeMode="cover"
-      />
-      <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 2 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: s.xs }}>
-          <Text
-            style={{ flex: 1, fontSize: tokens.fonts.sizes.sm, fontWeight: tokens.fonts.weights.bold, color: c.text }}
-            numberOfLines={1}
-          >
-            {trip.title}
-          </Text>
-          <View
-            style={{
-              backgroundColor: badgeBg,
-              paddingHorizontal: s.xs,
-              paddingVertical: 2,
-              borderRadius: tokens.radii.pill,
-            }}
-          >
+      <View
+        style={{
+          flexDirection: 'row',
+          borderRadius: Math.max(0, tokens.radii.lg - 1),
+          overflow: 'hidden',
+          padding: s.xs,
+          gap: s.sm,
+        }}
+      >
+        <Image
+          source={{ uri: trip.coverImage }}
+          style={{ width: 88, height: 88, borderRadius: tokens.radii.md }}
+          resizeMode="cover"
+        />
+        <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 2 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: s.xs }}>
             <Text
+              style={{ flex: 1, fontSize: tokens.fonts.sizes.sm, fontWeight: tokens.fonts.weights.bold, color: c.text }}
+              numberOfLines={1}
+            >
+              {trip.title}
+            </Text>
+            <View
               style={{
-                fontSize: 10,
-                fontWeight: tokens.fonts.weights.bold,
-                color: badgeFg,
-                textTransform: 'uppercase',
+                backgroundColor: badgeBg,
+                paddingHorizontal: s.xs,
+                paddingVertical: 2,
+                borderRadius: tokens.radii.pill,
               }}
             >
-              {trip.status}
-            </Text>
+              <Text
+                style={{
+                  fontSize: 10,
+                  fontWeight: tokens.fonts.weights.bold,
+                  color: badgeFg,
+                  textTransform: 'uppercase',
+                }}
+              >
+                {trip.status}
+              </Text>
+            </View>
           </View>
+          <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }} numberOfLines={1}>
+            {trip.destinationLabel}
+          </Text>
+          <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }}>
+            {trip.startDate} · {trip.itinerary.length} stops · ${trip.budget.toLocaleString()}
+          </Text>
         </View>
-        <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }} numberOfLines={1}>
-          {trip.destinationLabel}
-        </Text>
-        <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim }}>
-          {trip.startDate} · {trip.itinerary.length} stops · ${trip.budget.toLocaleString()}
-        </Text>
       </View>
     </Pressable>
   );
@@ -419,15 +480,12 @@ export const TimelineItemCard: React.FC<{
         onPress={onToggle}
         style={{
           flex: 1,
-          backgroundColor: c.bgElevated,
           borderRadius: tokens.radii.md,
-          borderWidth: 1,
-          borderColor: c.border,
           padding: s.sm,
           marginBottom: s.sm,
           opacity: item.completed ? 0.65 : 1,
           gap: 3,
-          ...shadowStyle(tokens.shadows.sm),
+          ...surfaceCardStyle(tokens),
         }}
       >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -470,18 +528,29 @@ export const RNModal: React.FC<{
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable
-        onPress={onClose}
+      <View
         style={{
           flex: 1,
-          backgroundColor: c.overlay,
           alignItems: 'center',
           justifyContent: 'center',
           padding: s.md,
         }}
       >
         <Pressable
-          onPress={(e) => e.stopPropagation()}
+          accessibilityRole="button"
+          accessibilityLabel={`Dismiss ${title}`}
+          onPress={onClose}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: c.overlay,
+          }}
+        />
+        <View
+          accessibilityViewIsModal
           style={{
             width: '100%',
             maxWidth: 380,
@@ -503,8 +572,8 @@ export const RNModal: React.FC<{
             </Pressable>
           </View>
           {children}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };
@@ -520,9 +589,22 @@ export const FilterBottomSheet: React.FC<{
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' }}>
+      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss filter destinations sheet"
+          onPress={onClose}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: c.overlay,
+          }}
+        />
+        <View
+          accessibilityViewIsModal
           style={{
             backgroundColor: c.bgElevated,
             borderTopLeftRadius: tokens.radii.xl,
@@ -623,8 +705,8 @@ export const FilterBottomSheet: React.FC<{
             <RNButton title="Reset" variant="ghost" onPress={resetFilters} />
             <RNButton title="Apply Filters" variant="primary" onPress={onClose} />
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };
@@ -783,5 +865,224 @@ export const ErrorState: React.FC<{
       <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim, textAlign: 'center' }}>{description}</Text>
       {onRetry ? <RNButton title="Try Again" variant="secondary" size="sm" onPress={onRetry} /> : null}
     </View>
+  );
+};
+
+/* ---------------- StyleOptionsRows ---------------- */
+export const StyleOptionsRows: React.FC = () => {
+  const { tokens, styleOptions, setStyleOptions, resetStyleOptions, isDefaultStyle } = useMobile();
+  const c = tokens.colors;
+  const s = tokens.spacing;
+
+  const groups = [
+    { key: 'surface' as const, label: 'SURFACE', value: styleOptions.surface, options: SURFACE_OPTIONS },
+    { key: 'radius' as const, label: 'RADIUS', value: styleOptions.radius, options: RADIUS_OPTIONS },
+    { key: 'density' as const, label: 'DENSITY', value: styleOptions.density, options: DENSITY_OPTIONS },
+  ];
+
+  return (
+    <View style={{ gap: s.sm }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}>
+          TOKEN STYLE PRESETS
+        </Text>
+        {!isDefaultStyle ? (
+          <Pressable onPress={resetStyleOptions}>
+            <Text
+              style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.accent }}
+            >
+              Reset
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {groups.map((group) => (
+        <View key={group.key} style={{ gap: s.xs }}>
+          <Text
+            style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.textDim }}
+          >
+            {group.label}
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s.xs }}>
+            {group.options.map((opt) => (
+              <RNChip
+                key={opt.id}
+                label={opt.label}
+                selected={group.value === opt.id}
+                onPress={() => setStyleOptions({ [group.key]: opt.id })}
+              />
+            ))}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+};
+
+/* ---------------- ThemeStyleSheet ---------------- */
+export const ThemeStyleSheet: React.FC<{
+  visible: boolean;
+  onClose: () => void;
+}> = ({ visible, onClose }) => {
+  const { tokens, themeId, setThemeId, toggleMode, isDefaultStyle, resetStyleOptions, showToast } = useMobile();
+  const c = tokens.colors;
+  const s = tokens.spacing;
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss theme and style sheet"
+          onPress={onClose}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: c.overlay,
+          }}
+        />
+        <View
+          accessibilityViewIsModal
+          style={{
+            width: '100%',
+            maxWidth: Platform.OS === 'web' ? 440 : undefined,
+            alignSelf: 'center',
+            backgroundColor: c.bgElevated,
+            borderTopLeftRadius: tokens.radii.xl,
+            borderTopRightRadius: tokens.radii.xl,
+            borderTopWidth: 1,
+            borderLeftWidth: Platform.OS === 'web' ? 1 : 0,
+            borderRightWidth: Platform.OS === 'web' ? 1 : 0,
+            borderColor: c.borderStrong,
+            padding: s.lg,
+            gap: s.md,
+            maxHeight: '85%',
+            ...shadowStyle(tokens.surface.popoverShadow),
+          }}
+        >
+          <View style={{ alignItems: 'center' }}>
+            <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: c.borderStrong }} />
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={{ fontSize: tokens.fonts.sizes.lg, fontWeight: tokens.fonts.weights.bold, color: c.text }}>
+              Theme &amp; Style
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: s.xs }}>
+              <Pressable
+                onPress={toggleMode}
+                accessibilityLabel="Toggle light and dark mode"
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: tokens.radii.pill,
+                  backgroundColor: c.surface,
+                  borderWidth: 1,
+                  borderColor: c.border,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Icon name={tokens.mode === 'light' ? 'moon' : 'sun'} size={16} color={c.text} />
+              </Pressable>
+              <Pressable onPress={onClose} accessibilityLabel="Close theme picker">
+                <Icon name="close" size={18} color={c.textDim} />
+              </Pressable>
+            </View>
+          </View>
+
+          <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: s.md }}>
+            <View style={{ gap: s.xs }}>
+              <Text
+                style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}
+              >
+                THEMES ({THEME_LIST.length})
+              </Text>
+              <View style={{ gap: s.xs }}>
+                {THEME_LIST.map((t) => {
+                  const active = themeId === t.id;
+                  return (
+                    <Pressable
+                      key={t.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      onPress={() => {
+                        setThemeId(t.id);
+                        showToast('info', `Theme: ${t.name}`, `${t.mode.toUpperCase()} mode active`);
+                      }}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        paddingVertical: s.xs,
+                        paddingHorizontal: s.sm,
+                        borderRadius: tokens.radii.md,
+                        backgroundColor: active ? c.accentSoft : c.surface,
+                        borderWidth: 1,
+                        borderColor: active ? c.accent : c.border,
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: s.sm }}>
+                        <View style={{ flexDirection: 'row', gap: 3 }}>
+                          <View
+                            style={{
+                              width: 14,
+                              height: 14,
+                              borderRadius: 7,
+                              backgroundColor: t.colors.bg,
+                              borderWidth: 1,
+                              borderColor: c.borderStrong,
+                            }}
+                          />
+                          <View
+                            style={{
+                              width: 14,
+                              height: 14,
+                              borderRadius: 7,
+                              backgroundColor: t.colors.accent,
+                              borderWidth: 1,
+                              borderColor: c.borderStrong,
+                            }}
+                          />
+                        </View>
+                        <View>
+                          <Text
+                            style={{
+                              fontSize: tokens.fonts.sizes.sm,
+                              fontWeight: tokens.fonts.weights.semibold,
+                              color: c.text,
+                            }}
+                          >
+                            {t.name}
+                          </Text>
+                          <Text style={{ fontSize: 10, color: c.textDim, textTransform: 'uppercase' }}>{t.mode}</Text>
+                        </View>
+                      </View>
+                      {active ? <Icon name="check" size={16} color={c.accent} /> : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+
+            <View style={{ height: 1, backgroundColor: c.border }} />
+
+            <StyleOptionsRows />
+          </ScrollView>
+
+          <View style={{ flexDirection: 'row', gap: s.xs, justifyContent: 'space-between', alignItems: 'center' }}>
+            {!isDefaultStyle ? (
+              <RNButton title="Reset Style" variant="ghost" size="sm" onPress={resetStyleOptions} />
+            ) : (
+              <View />
+            )}
+            <RNButton title="Done" variant="primary" size="sm" onPress={onClose} />
+          </View>
+        </View>
+      </View>
+    </Modal>
   );
 };

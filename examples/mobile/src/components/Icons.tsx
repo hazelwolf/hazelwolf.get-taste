@@ -23,7 +23,9 @@ export type IconName =
   | 'layers'
   | 'trash'
   | 'eye'
-  | 'eyeOff';
+  | 'eyeOff'
+  | 'palette'
+  | 'chevronDown';
 
 export const Icon: React.FC<{
   name: IconName;
@@ -206,6 +208,22 @@ export const Icon: React.FC<{
           />
         </>
       );
+      break;
+    case 'palette':
+      body = (
+        <>
+          <Path
+            {...strokeProps}
+            d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 1.8-4.2 1.8 1.8 0 0 1 1.3-3H18a3 3 0 0 0 3-3c0-4.4-4-7.8-9-7.8Z"
+          />
+          <Circle cx={8} cy={11} r={1} fill={color} />
+          <Circle cx={10.5} cy={7.5} r={1} fill={color} />
+          <Circle cx={14.5} cy={7.5} r={1} fill={color} />
+        </>
+      );
+      break;
+    case 'chevronDown':
+      body = <Polyline {...strokeProps} points="6 9 12 15 18 9" />;
       break;
   }
 

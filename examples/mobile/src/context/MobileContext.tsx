@@ -1,4 +1,5 @@
 import {
+  DEFAULT_STYLE_OPTIONS,
   DEFAULT_THEME_ID,
   DESTINATIONS,
   type Destination,
@@ -6,8 +7,11 @@ import {
   getThemeTokens,
   INITIAL_TRIPS,
   type ItineraryItem,
+  resolveTokens,
   SAMPLE_USER,
   type ShadowToken,
+  type StyleOptions,
+  sanitizeStyleOptions,
   type ThemeId,
   type ToastMessage,
   type ToastVariant,
@@ -17,8 +21,19 @@ import {
   type WayfarerTokens,
 } from '@wayfarer/shared';
 import type React from 'react';
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Platform, type ViewStyle } from 'react-native';
+
+interface WebStorageLike {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+}
+
+function getWebStorage(): WebStorageLike | null {
+  if (Platform.OS !== 'web') return null;
+  const g = globalThis as { localStorage?: WebStorageLike };
+  return g.localStorage ?? null;
+}
 
 export type TabKey = 'home' | 'explore' | 'trips' | 'profile';
 
@@ -41,10 +56,29 @@ const DEFAULT_FILTERS: FilterState = {
 };
 
 export function shadowStyle(token: ShadowToken): ViewStyle {
+  if (token.css === 'none') {
+    return {};
+  }
   if (Platform.OS === 'web') {
     return { boxShadow: token.css } as ViewStyle;
   }
   return token.rn;
+}
+
+export function surfaceCardStyle(tokens: WayfarerTokens): ViewStyle {
+  const base: ViewStyle = {
+    backgroundColor: tokens.surface.cardBg,
+    borderColor: tokens.surface.cardBorder,
+    borderWidth: 1,
+    ...shadowStyle(tokens.surface.cardShadow),
+  };
+  if (Platform.OS === 'web' && tokens.surface.blurPx > 0) {
+    return {
+      ...base,
+      backdropFilter: `blur(${tokens.surface.blurPx}px)`,
+    } as ViewStyle;
+  }
+  return base;
 }
 
 interface MobileContextValue {
@@ -56,8 +90,12 @@ interface MobileContextValue {
   completeOnboarding: () => void;
   replayOnboarding: () => void;
   themeId: ThemeId;
+  styleOptions: StyleOptions;
+  isDefaultStyle: boolean;
   tokens: WayfarerTokens;
   setThemeId: (id: ThemeId) => void;
+  setStyleOptions: (patch: Partial<StyleOptions>) => void;
+  resetStyleOptions: () => void;
   toggleMode: () => void;
   destinations: Destination[];
   trips: Trip[];
@@ -83,7 +121,21 @@ const MobileContext = createContext<MobileContextValue | null>(null);
 export const MobileProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [stack, setStack] = useState<Route[]>([{ name: 'onboarding' }]);
   const [activeTab, setActiveTab] = useState<TabKey>('home');
-  const [themeId, setThemeIdState] = useState<ThemeId>(DEFAULT_THEME_ID);
+  const [themeId, setThemeIdState] = useState<ThemeId>(() => {
+    const storage = getWebStorage();
+    const saved = storage?.getItem('wf_mobile_theme');
+    return saved ? getThemeTokens(saved).id : DEFAULT_THEME_ID;
+  });
+  const [styleOptions, setStyleOptionsState] = useState<StyleOptions>(() => {
+    const storage = getWebStorage();
+    if (!storage) return DEFAULT_STYLE_OPTIONS;
+    try {
+      const raw = storage.getItem('wf_mobile_style_options');
+      return raw ? sanitizeStyleOptions(JSON.parse(raw) as Partial<StyleOptions>) : DEFAULT_STYLE_OPTIONS;
+    } catch {
+      return DEFAULT_STYLE_OPTIONS;
+    }
+  });
   const [trips, setTrips] = useState<Trip[]>(INITIAL_TRIPS);
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set(['zermatt', 'kyoto']));
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
@@ -91,8 +143,23 @@ export const MobileProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [isSignedIn, setIsSignedIn] = useState(true);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
-  const tokens = useMemo(() => getThemeTokens(themeId), [themeId]);
+  const tokens = useMemo(() => resolveTokens(themeId, styleOptions), [themeId, styleOptions]);
+  const isDefaultStyle =
+    styleOptions.surface === DEFAULT_STYLE_OPTIONS.surface &&
+    styleOptions.radius === DEFAULT_STYLE_OPTIONS.radius &&
+    styleOptions.density === DEFAULT_STYLE_OPTIONS.density;
   const route = stack[stack.length - 1];
+
+  useEffect(() => {
+    const storage = getWebStorage();
+    if (!storage) return;
+    try {
+      storage.setItem('wf_mobile_theme', themeId);
+      storage.setItem('wf_mobile_style_options', JSON.stringify(styleOptions));
+    } catch {
+      // Ignore storage quota or privacy-mode errors.
+    }
+  }, [themeId, styleOptions]);
 
   const push = useCallback((next: Route) => {
     setStack((prev) => [...prev, next]);
@@ -118,6 +185,14 @@ export const MobileProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const setThemeId = useCallback((id: ThemeId) => {
     setThemeIdState(getThemeTokens(id).id);
+  }, []);
+
+  const setStyleOptions = useCallback((patch: Partial<StyleOptions>) => {
+    setStyleOptionsState((prev) => sanitizeStyleOptions({ ...prev, ...patch }));
+  }, []);
+
+  const resetStyleOptions = useCallback(() => {
+    setStyleOptionsState(DEFAULT_STYLE_OPTIONS);
   }, []);
 
   const toggleMode = useCallback(() => {
@@ -192,8 +267,12 @@ export const MobileProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       completeOnboarding,
       replayOnboarding,
       themeId,
+      styleOptions,
+      isDefaultStyle,
       tokens,
       setThemeId,
+      setStyleOptions,
+      resetStyleOptions,
       toggleMode,
       destinations: DESTINATIONS,
       trips,
@@ -222,8 +301,12 @@ export const MobileProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       completeOnboarding,
       replayOnboarding,
       themeId,
+      styleOptions,
+      isDefaultStyle,
       tokens,
       setThemeId,
+      setStyleOptions,
+      resetStyleOptions,
       toggleMode,
       trips,
       createTrip,
