@@ -254,7 +254,7 @@ export const Layout: React.FC<{ showSidebar?: boolean; children: React.ReactNode
                 aria-label="Profile menu"
               >
                 <span className="wf-avatar">{isSignedIn ? user.initials : '?'}</span>
-                <span style={{ fontSize: 'var(--wf-text-xs)', fontWeight: 600 }}>
+                <span className="wf-avatar-name" style={{ fontSize: 'var(--wf-text-xs)', fontWeight: 600 }}>
                   {isSignedIn ? user.name.split(' ')[0] : 'Guest'}
                 </span>
               </button>

@@ -466,18 +466,29 @@ export const RNModal: React.FC<{
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable
-        onPress={onClose}
+      <View
         style={{
           flex: 1,
-          backgroundColor: c.overlay,
           alignItems: 'center',
           justifyContent: 'center',
           padding: s.md,
         }}
       >
         <Pressable
-          onPress={(e) => e.stopPropagation()}
+          accessibilityRole="button"
+          accessibilityLabel={`Dismiss ${title}`}
+          onPress={onClose}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: c.overlay,
+          }}
+        />
+        <View
+          accessibilityViewIsModal
           style={{
             width: '100%',
             maxWidth: 380,
@@ -499,8 +510,8 @@ export const RNModal: React.FC<{
             </Pressable>
           </View>
           {children}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };
@@ -516,9 +527,22 @@ export const FilterBottomSheet: React.FC<{
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' }}>
+      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss filter destinations sheet"
+          onPress={onClose}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: c.overlay,
+          }}
+        />
+        <View
+          accessibilityViewIsModal
           style={{
             backgroundColor: c.bgElevated,
             borderTopLeftRadius: tokens.radii.xl,
@@ -619,8 +643,8 @@ export const FilterBottomSheet: React.FC<{
             <RNButton title="Reset" variant="ghost" onPress={resetFilters} />
             <RNButton title="Apply Filters" variant="primary" onPress={onClose} />
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };
@@ -845,9 +869,22 @@ export const ThemeStyleSheet: React.FC<{
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' }}>
+      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss theme and style sheet"
+          onPress={onClose}
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: c.overlay,
+          }}
+        />
+        <View
+          accessibilityViewIsModal
           style={{
             width: '100%',
             maxWidth: Platform.OS === 'web' ? 440 : undefined,
@@ -908,6 +945,8 @@ export const ThemeStyleSheet: React.FC<{
                   return (
                     <Pressable
                       key={t.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
                       onPress={() => {
                         setThemeId(t.id);
                         showToast('info', `Theme: ${t.name}`, `${t.mode.toUpperCase()} mode active`);
@@ -980,8 +1019,8 @@ export const ThemeStyleSheet: React.FC<{
             )}
             <RNButton title="Done" variant="primary" size="sm" onPress={onClose} />
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };
