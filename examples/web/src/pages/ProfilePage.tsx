@@ -1,6 +1,7 @@
 import { THEME_LIST } from '@wayfarer/shared';
 import { Layers, Moon, Sun } from 'lucide-react';
 import type React from 'react';
+import { StyleOptionsControls } from '../components/StyleOptionsControls';
 import { Button, Chip, Input } from '../components/ui';
 import { useApp } from '../context/AppContext';
 
@@ -107,6 +108,9 @@ export const ProfilePage: React.FC = () => {
             </button>
           ))}
         </div>
+
+        <div className="wf-dropdown-divider" />
+        <StyleOptionsControls />
       </div>
 
       {/* Preferences & Hidden Routes */}

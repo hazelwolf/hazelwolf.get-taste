@@ -2,6 +2,7 @@ import { THEME_LIST } from '@wayfarer/shared';
 import { Moon, Plus, Search, Sun } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
+import { StyleOptionsControls } from '../components/StyleOptionsControls';
 import {
   Button,
   Chip,
@@ -44,20 +45,27 @@ export const ComponentsPage: React.FC = () => {
       </div>
 
       {/* Live Theme Switcher */}
-      <div className="wf-card wf-card-pad">
-        <div className="wf-filter-label" style={{ marginBottom: 'var(--wf-space-xs)' }}>
-          Live Theme Swap
+      <div
+        className="wf-card wf-card-pad"
+        style={{ display: 'flex', flexDirection: 'column', gap: 'var(--wf-space-md)' }}
+      >
+        <div>
+          <div className="wf-filter-label" style={{ marginBottom: 'var(--wf-space-xs)' }}>
+            Live Theme Swap
+          </div>
+          <div className="wf-chips">
+            {THEME_LIST.map((t) => (
+              <Chip
+                key={t.id}
+                label={`${t.name} (${t.mode})`}
+                selected={themeId === t.id}
+                onClick={() => setThemeId(t.id)}
+              />
+            ))}
+          </div>
         </div>
-        <div className="wf-chips">
-          {THEME_LIST.map((t) => (
-            <Chip
-              key={t.id}
-              label={`${t.name} (${t.mode})`}
-              selected={themeId === t.id}
-              onClick={() => setThemeId(t.id)}
-            />
-          ))}
-        </div>
+        <div className="wf-dropdown-divider" />
+        <StyleOptionsControls />
       </div>
 
       {/* Buttons */}

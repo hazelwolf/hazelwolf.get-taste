@@ -1,7 +1,8 @@
 import type React from 'react';
+import { useState } from 'react';
 import { Platform, Pressable, SafeAreaView, StatusBar, Text, useWindowDimensions, View } from 'react-native';
 import { Icon, type IconName } from './src/components/Icons';
-import { ToastBanner } from './src/components/UI';
+import { ThemeStyleSheet, ToastBanner } from './src/components/UI';
 import { MobileProvider, shadowStyle, type TabKey, useMobile } from './src/context/MobileContext';
 import { AddTripScreen } from './src/screens/AddTripScreen';
 import { ComponentsScreen } from './src/screens/ComponentsScreen';
@@ -23,7 +24,9 @@ const TABS: Array<{ key: TabKey; label: string; icon: IconName }> = [
 
 const MobileShell: React.FC = () => {
   const { width, height } = useWindowDimensions();
-  const { route, activeTab, setTab, push, tokens, toast, dismissToast } = useMobile();
+  const { route, activeTab, setTab, push, tokens, styleOptions, isDefaultStyle, toggleMode, toast, dismissToast } =
+    useMobile();
+  const [themeSheetOpen, setThemeSheetOpen] = useState(false);
   const c = tokens.colors;
   const s = tokens.spacing;
 
@@ -60,6 +63,129 @@ const MobileShell: React.FC = () => {
     >
       <StatusBar barStyle={tokens.mode === 'dark' ? 'light-content' : 'dark-content'} />
       <ToastBanner toast={toast} onDismiss={dismissToast} />
+
+      {/* Top Theme & Style Bar */}
+      {showChrome ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: s.md,
+            paddingVertical: s.xs,
+            backgroundColor: tokens.surface.headerBg,
+            borderBottomWidth: 1,
+            borderBottomColor: c.border,
+            ...shadowStyle(tokens.surface.headerShadow),
+          }}
+        >
+          <Pressable
+            onPress={() => setThemeSheetOpen(true)}
+            accessibilityLabel="Switch theme and style"
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: s.sm,
+              paddingVertical: s.xxs + 2,
+              borderRadius: tokens.radii.pill,
+              backgroundColor: c.surface,
+              borderWidth: 1,
+              borderColor: c.borderStrong,
+            }}
+          >
+            <View
+              style={{
+                width: 9,
+                height: 9,
+                borderRadius: 5,
+                backgroundColor: c.accent,
+                borderWidth: 1,
+                borderColor: c.borderStrong,
+              }}
+            />
+            <Text
+              style={{
+                fontSize: tokens.fonts.sizes.xs,
+                fontWeight: tokens.fonts.weights.semibold,
+                color: c.text,
+              }}
+              numberOfLines={1}
+            >
+              {tokens.name}
+            </Text>
+            <Icon name="chevronDown" size={14} color={c.textDim} />
+          </Pressable>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: s.xs }}>
+            <Pressable
+              onPress={() => setThemeSheetOpen(true)}
+              accessibilityLabel="Open style presets"
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: tokens.radii.pill,
+                backgroundColor: isDefaultStyle ? c.surface : c.accentSoft,
+                borderWidth: 1,
+                borderColor: isDefaultStyle ? c.border : c.accent,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icon name="sliders" size={15} color={isDefaultStyle ? c.text : c.accent} />
+            </Pressable>
+            <Pressable
+              onPress={toggleMode}
+              accessibilityLabel="Toggle light and dark mode"
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: tokens.radii.pill,
+                backgroundColor: c.surface,
+                borderWidth: 1,
+                borderColor: c.border,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icon name={tokens.mode === 'light' ? 'moon' : 'sun'} size={15} color={c.text} />
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+
+      {route.name === 'onboarding' ? (
+        <View style={{ position: 'absolute', top: s.md, left: s.md, zIndex: 10 }}>
+          <Pressable
+            onPress={() => setThemeSheetOpen(true)}
+            accessibilityLabel="Switch theme and style"
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: s.sm,
+              paddingVertical: s.xxs + 2,
+              borderRadius: tokens.radii.pill,
+              backgroundColor: c.glass,
+              borderWidth: 1,
+              borderColor: c.border,
+            }}
+          >
+            <View
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: 4,
+                backgroundColor: c.accent,
+              }}
+            />
+            <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.text }}>
+              {tokens.name}
+            </Text>
+            <Icon name="chevronDown" size={13} color={c.textDim} />
+          </Pressable>
+        </View>
+      ) : null}
 
       <View style={{ flex: 1, minHeight: 0 }}>{screen}</View>
 
@@ -127,6 +253,7 @@ const MobileShell: React.FC = () => {
           })}
         </View>
       ) : null}
+      <ThemeStyleSheet visible={themeSheetOpen} onClose={() => setThemeSheetOpen(false)} />
     </View>
   );
 
@@ -144,7 +271,8 @@ const MobileShell: React.FC = () => {
         }}
       >
         <Text style={{ fontSize: 12, color: c.textDim, fontWeight: '600' }}>
-          Wayfarer Mobile (React Native · Expo Web) · Theme: {tokens.name} ({tokens.mode})
+          Wayfarer Mobile (React Native · Expo Web) · {tokens.name} ({tokens.mode}) · {styleOptions.surface} /{' '}
+          {styleOptions.radius} / {styleOptions.density}
         </Text>
         {content}
       </View>

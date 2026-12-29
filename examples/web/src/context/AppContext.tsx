@@ -1,4 +1,5 @@
 import {
+  DEFAULT_STYLE_OPTIONS,
   DEFAULT_THEME_ID,
   DESTINATIONS,
   type Destination,
@@ -6,7 +7,10 @@ import {
   getThemeTokens,
   INITIAL_TRIPS,
   type ItineraryItem,
+  resolveTokens,
   SAMPLE_USER,
+  type StyleOptions,
+  sanitizeStyleOptions,
   type ThemeId,
   type ToastMessage,
   type ToastVariant,
@@ -32,8 +36,12 @@ interface AppContextValue {
   path: string;
   navigate: (to: string) => void;
   themeId: ThemeId;
+  styleOptions: StyleOptions;
+  isDefaultStyle: boolean;
   tokens: WayfarerTokens;
   setThemeId: (id: ThemeId) => void;
+  setStyleOptions: (patch: Partial<StyleOptions>) => void;
+  resetStyleOptions: () => void;
   toggleMode: () => void;
   destinations: Destination[];
   trips: Trip[];
@@ -68,6 +76,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const saved = localStorage.getItem('wf_theme') as ThemeId | null;
     return saved ? getThemeTokens(saved).id : DEFAULT_THEME_ID;
   });
+  const [styleOptions, setStyleOptionsState] = useState<StyleOptions>(() => {
+    try {
+      const raw = localStorage.getItem('wf_style_options');
+      return raw ? sanitizeStyleOptions(JSON.parse(raw) as Partial<StyleOptions>) : DEFAULT_STYLE_OPTIONS;
+    } catch {
+      return DEFAULT_STYLE_OPTIONS;
+    }
+  });
   const [trips, setTrips] = useState<Trip[]>(INITIAL_TRIPS);
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set(['zermatt', 'kyoto']));
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
@@ -76,7 +92,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const tokens = useMemo(() => getThemeTokens(themeId), [themeId]);
+  const tokens = useMemo(() => resolveTokens(themeId, styleOptions), [themeId, styleOptions]);
+  const isDefaultStyle =
+    styleOptions.surface === DEFAULT_STYLE_OPTIONS.surface &&
+    styleOptions.radius === DEFAULT_STYLE_OPTIONS.radius &&
+    styleOptions.density === DEFAULT_STYLE_OPTIONS.density;
 
   // Inject single tokens file as CSS custom properties on :root.
   useEffect(() => {
@@ -87,8 +107,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     root.setAttribute('data-theme', tokens.id);
     root.setAttribute('data-mode', tokens.mode);
+    root.setAttribute('data-surface', styleOptions.surface);
+    root.setAttribute('data-radius', styleOptions.radius);
+    root.setAttribute('data-density', styleOptions.density);
     localStorage.setItem('wf_theme', tokens.id);
-  }, [tokens]);
+    localStorage.setItem('wf_style_options', JSON.stringify(styleOptions));
+  }, [tokens, styleOptions]);
 
   useEffect(() => {
     const onPop = () => setPath(window.location.pathname || '/');
@@ -120,6 +144,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setThemeId = useCallback((id: ThemeId) => {
     setThemeIdState(getThemeTokens(id).id);
+  }, []);
+
+  const setStyleOptions = useCallback((patch: Partial<StyleOptions>) => {
+    setStyleOptionsState((prev) => sanitizeStyleOptions({ ...prev, ...patch }));
+  }, []);
+
+  const resetStyleOptions = useCallback(() => {
+    setStyleOptionsState(DEFAULT_STYLE_OPTIONS);
   }, []);
 
   const toggleMode = useCallback(() => {
@@ -230,8 +262,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       path,
       navigate,
       themeId,
+      styleOptions,
+      isDefaultStyle,
       tokens,
       setThemeId,
+      setStyleOptions,
+      resetStyleOptions,
       toggleMode,
       destinations: DESTINATIONS,
       trips,
@@ -261,8 +297,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       path,
       navigate,
       themeId,
+      styleOptions,
+      isDefaultStyle,
       tokens,
       setThemeId,
+      setStyleOptions,
+      resetStyleOptions,
       toggleMode,
       trips,
       createTrip,

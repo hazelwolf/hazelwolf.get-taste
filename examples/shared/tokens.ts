@@ -10,7 +10,22 @@
  *   - All 7 HazelWolf Taste themes from `themes/{light,dark}/*\/DESIGN.md`
  */
 
-import type { FontTokens, RadiusTokens, SpacingTokens, ThemeId, WayfarerTokens } from './types';
+import type {
+  ColorTokens,
+  DensityPreset,
+  FontTokens,
+  RadiusPreset,
+  RadiusTokens,
+  ShadowToken,
+  ShadowTokens,
+  SpacingTokens,
+  StyleOptions,
+  StylePresetOption,
+  SurfaceStyle,
+  SurfaceTokens,
+  ThemeId,
+  WayfarerTokens,
+} from './types';
 
 export const SHARED_SPACING: SpacingTokens = {
   xxs: 4,
@@ -30,6 +45,109 @@ export const SHARED_RADII: RadiusTokens = {
   xl: 26,
   pill: 999,
 };
+
+export const DEFAULT_STYLE_OPTIONS: StyleOptions = {
+  surface: 'glass',
+  radius: 'rounded',
+  density: 'comfortable',
+};
+
+export const SURFACE_OPTIONS: StylePresetOption<SurfaceStyle>[] = [
+  { id: 'glass', label: 'Frosted Glass', description: 'Translucent blur with specular frost borders.' },
+  { id: 'flat', label: 'Flat Hairline', description: 'Solid surfaces, zero shadows, crisp borders.' },
+  { id: 'elevated', label: 'Elevated Card', description: 'Solid surfaces with layered drop shadows.' },
+];
+
+export const RADIUS_OPTIONS: StylePresetOption<RadiusPreset>[] = [
+  { id: 'sharp', label: 'Sharp', description: 'Architectural tight corners across controls and cards.' },
+  { id: 'rounded', label: 'Rounded', description: 'Balanced default curvature.' },
+  { id: 'pill', label: 'Soft / Pill', description: 'Generous softened corners on cards and inputs.' },
+];
+
+export const DENSITY_OPTIONS: StylePresetOption<DensityPreset>[] = [
+  { id: 'compact', label: 'Compact', description: 'Tighter padding and gaps for dense scanning.' },
+  { id: 'comfortable', label: 'Comfortable', description: 'Balanced breathing room across screens.' },
+  { id: 'airy', label: 'Airy', description: 'Expanded spacing for editorial clarity.' },
+];
+
+const DENSITY_SPACING: Record<DensityPreset, SpacingTokens> = {
+  compact: { xxs: 2, xs: 5, sm: 8, md: 12, lg: 16, xl: 22, xxl: 32 },
+  comfortable: SHARED_SPACING,
+  airy: { xxs: 6, xs: 11, sm: 16, md: 22, lg: 32, xl: 42, xxl: 60 },
+};
+
+const RADIUS_PRESETS: Record<RadiusPreset, RadiusTokens> = {
+  sharp: { xs: 2, sm: 4, md: 6, lg: 8, xl: 12, pill: 6 },
+  rounded: SHARED_RADII,
+  pill: { xs: 10, sm: 14, md: 20, lg: 28, xl: 36, pill: 999 },
+};
+
+const NO_SHADOW: ShadowToken = {
+  css: 'none',
+  rn: {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    elevation: 0,
+  },
+};
+
+const SOLID_CARD_BG: Record<ThemeId, string> = {
+  'placeholder-light': '#FFFFFF',
+  'placeholder-dark': '#131C2E',
+  'alabaster-chrome': '#FFFFFF',
+  'titanium-nebula': '#0D0E12',
+  'warm-stone-satin': '#FAF9F6',
+  'eclipse-mercury': '#101012',
+  'alpine-summit': '#FFFFFF',
+  'alpine-alpenglow': '#0B2133',
+  'cloud-mist-glass': '#FFFFFF',
+};
+
+function buildSurfaceTokens(
+  id: ThemeId,
+  colors: ColorTokens,
+  shadows: ShadowTokens,
+  style: SurfaceStyle,
+): SurfaceTokens {
+  if (style === 'flat') {
+    const solid = SOLID_CARD_BG[id];
+    return {
+      style,
+      blurPx: 0,
+      cardBg: solid,
+      cardBorder: colors.borderStrong,
+      cardShadow: NO_SHADOW,
+      cardHoverShadow: NO_SHADOW,
+      headerBg: solid,
+      headerShadow: NO_SHADOW,
+    };
+  }
+  if (style === 'elevated') {
+    const solid = SOLID_CARD_BG[id];
+    return {
+      style,
+      blurPx: 0,
+      cardBg: solid,
+      cardBorder: colors.border,
+      cardShadow: shadows.md,
+      cardHoverShadow: shadows.lg,
+      headerBg: solid,
+      headerShadow: shadows.sm,
+    };
+  }
+  return {
+    style: 'glass',
+    blurPx: 22,
+    cardBg: id === 'cloud-mist-glass' ? colors.bgElevated : colors.glass,
+    cardBorder: colors.borderFrost,
+    cardShadow: shadows.sm,
+    cardHoverShadow: shadows.md,
+    headerBg: colors.glass,
+    headerShadow: NO_SHADOW,
+  };
+}
 
 const SANS_FONTS: FontTokens = {
   display: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
@@ -155,7 +273,9 @@ const DARK_SHADOWS = {
   },
 };
 
-export const THEMES: Record<ThemeId, WayfarerTokens> = {
+type BaseTheme = Omit<WayfarerTokens, 'surface'>;
+
+const BASE_THEMES: Record<ThemeId, BaseTheme> = {
   /* ---------------- SWAPPABLE PLACEHOLDER DEFAULTS ---------------- */
   'placeholder-light': {
     id: 'placeholder-light',
@@ -583,14 +703,53 @@ export const THEMES: Record<ThemeId, WayfarerTokens> = {
   },
 };
 
+function withSurface(theme: BaseTheme, style: SurfaceStyle): WayfarerTokens {
+  return {
+    ...theme,
+    surface: buildSurfaceTokens(theme.id, theme.colors, theme.shadows, style),
+  };
+}
+
+export const THEMES: Record<ThemeId, WayfarerTokens> = {
+  'placeholder-light': withSurface(BASE_THEMES['placeholder-light'], DEFAULT_STYLE_OPTIONS.surface),
+  'placeholder-dark': withSurface(BASE_THEMES['placeholder-dark'], DEFAULT_STYLE_OPTIONS.surface),
+  'alabaster-chrome': withSurface(BASE_THEMES['alabaster-chrome'], DEFAULT_STYLE_OPTIONS.surface),
+  'titanium-nebula': withSurface(BASE_THEMES['titanium-nebula'], DEFAULT_STYLE_OPTIONS.surface),
+  'warm-stone-satin': withSurface(BASE_THEMES['warm-stone-satin'], DEFAULT_STYLE_OPTIONS.surface),
+  'eclipse-mercury': withSurface(BASE_THEMES['eclipse-mercury'], DEFAULT_STYLE_OPTIONS.surface),
+  'alpine-summit': withSurface(BASE_THEMES['alpine-summit'], DEFAULT_STYLE_OPTIONS.surface),
+  'alpine-alpenglow': withSurface(BASE_THEMES['alpine-alpenglow'], DEFAULT_STYLE_OPTIONS.surface),
+  'cloud-mist-glass': withSurface(BASE_THEMES['cloud-mist-glass'], DEFAULT_STYLE_OPTIONS.surface),
+};
+
 export const THEME_LIST: WayfarerTokens[] = Object.values(THEMES);
 export const DEFAULT_THEME_ID: ThemeId = 'placeholder-light';
 
-export function getThemeTokens(id: string | null | undefined): WayfarerTokens {
-  if (id && id in THEMES) {
-    return THEMES[id as ThemeId];
-  }
-  return THEMES[DEFAULT_THEME_ID];
+const SURFACE_VALUES: SurfaceStyle[] = ['glass', 'flat', 'elevated'];
+const RADIUS_VALUES: RadiusPreset[] = ['sharp', 'rounded', 'pill'];
+const DENSITY_VALUES: DensityPreset[] = ['compact', 'comfortable', 'airy'];
+
+export function sanitizeStyleOptions(raw?: Partial<StyleOptions> | null): StyleOptions {
+  return {
+    surface: raw?.surface && SURFACE_VALUES.includes(raw.surface) ? raw.surface : DEFAULT_STYLE_OPTIONS.surface,
+    radius: raw?.radius && RADIUS_VALUES.includes(raw.radius) ? raw.radius : DEFAULT_STYLE_OPTIONS.radius,
+    density: raw?.density && DENSITY_VALUES.includes(raw.density) ? raw.density : DEFAULT_STYLE_OPTIONS.density,
+  };
+}
+
+export function resolveTokens(id: string | null | undefined, options?: Partial<StyleOptions>): WayfarerTokens {
+  const base = id && id in BASE_THEMES ? BASE_THEMES[id as ThemeId] : BASE_THEMES[DEFAULT_THEME_ID];
+  const opts = sanitizeStyleOptions(options);
+  return {
+    ...base,
+    spacing: DENSITY_SPACING[opts.density],
+    radii: RADIUS_PRESETS[opts.radius],
+    surface: buildSurfaceTokens(base.id, base.colors, base.shadows, opts.surface),
+  };
+}
+
+export function getThemeTokens(id: string | null | undefined, options?: Partial<StyleOptions>): WayfarerTokens {
+  return resolveTokens(id, options);
 }
 
 export function toggleThemeMode(currentId: ThemeId): ThemeId {
@@ -656,5 +815,12 @@ export function tokensToCssVars(tokens: WayfarerTokens): Record<string, string> 
     '--wf-shadow-lg': tokens.shadows.lg.css,
     '--wf-shadow-floating': tokens.shadows.floating.css,
     '--wf-shadow-input-glow': tokens.shadows.inputGlow.css,
+    '--wf-surface-blur': `${tokens.surface.blurPx}px`,
+    '--wf-card-bg': tokens.surface.cardBg,
+    '--wf-card-border': tokens.surface.cardBorder,
+    '--wf-card-shadow': tokens.surface.cardShadow.css,
+    '--wf-card-hover-shadow': tokens.surface.cardHoverShadow.css,
+    '--wf-header-bg': tokens.surface.headerBg,
+    '--wf-header-shadow': tokens.surface.headerShadow.css,
   };
 }

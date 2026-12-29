@@ -1,5 +1,32 @@
 export type ThemeMode = 'light' | 'dark';
 
+export type SurfaceStyle = 'glass' | 'flat' | 'elevated';
+export type RadiusPreset = 'sharp' | 'rounded' | 'pill';
+export type DensityPreset = 'compact' | 'comfortable' | 'airy';
+
+export interface StyleOptions {
+  surface: SurfaceStyle;
+  radius: RadiusPreset;
+  density: DensityPreset;
+}
+
+export interface SurfaceTokens {
+  style: SurfaceStyle;
+  blurPx: number;
+  cardBg: string;
+  cardBorder: string;
+  cardShadow: ShadowToken;
+  cardHoverShadow: ShadowToken;
+  headerBg: string;
+  headerShadow: ShadowToken;
+}
+
+export interface StylePresetOption<T extends string> {
+  id: T;
+  label: string;
+  description: string;
+}
+
 export type ThemeId =
   | 'placeholder-light'
   | 'placeholder-dark'
@@ -121,6 +148,7 @@ export interface WayfarerTokens {
   spacing: SpacingTokens;
   radii: RadiusTokens;
   shadows: ShadowTokens;
+  surface: SurfaceTokens;
 }
 
 export type Region = 'Europe' | 'Asia' | 'Americas' | 'Africa' | 'Oceania';

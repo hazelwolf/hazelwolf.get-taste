@@ -1,8 +1,12 @@
 import {
   CATEGORIES,
+  DENSITY_OPTIONS,
   type Destination,
   type ItineraryItem,
+  RADIUS_OPTIONS,
   REGIONS,
+  SURFACE_OPTIONS,
+  THEME_LIST,
   type ToastMessage,
   type Trip,
 } from '@wayfarer/shared';
@@ -12,6 +16,7 @@ import {
   ActivityIndicator,
   Image,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -19,7 +24,7 @@ import {
   type TextInputProps,
   View,
 } from 'react-native';
-import { shadowStyle, useMobile } from '../context/MobileContext';
+import { shadowStyle, surfaceCardStyle, useMobile } from '../context/MobileContext';
 import { Icon, type IconName } from './Icons';
 
 /* ---------------- RNButton ---------------- */
@@ -234,12 +239,9 @@ export const DestinationCard: React.FC<{
       onPress={onPress}
       style={{
         width: variant === 'carousel' ? width || 260 : '100%',
-        backgroundColor: c.bgElevated,
         borderRadius: tokens.radii.lg,
-        borderWidth: 1,
-        borderColor: c.borderFrost,
         overflow: 'hidden',
-        ...shadowStyle(tokens.shadows.sm),
+        ...surfaceCardStyle(tokens),
       }}
     >
       <View style={{ height: variant === 'carousel' ? 168 : 150, position: 'relative' }}>
@@ -326,14 +328,11 @@ export const TripCard: React.FC<{ trip: Trip; onPress: () => void }> = ({ trip, 
       onPress={onPress}
       style={{
         flexDirection: 'row',
-        backgroundColor: c.bgElevated,
         borderRadius: tokens.radii.lg,
-        borderWidth: 1,
-        borderColor: c.borderFrost,
         overflow: 'hidden',
         padding: s.xs,
         gap: s.sm,
-        ...shadowStyle(tokens.shadows.sm),
+        ...surfaceCardStyle(tokens),
       }}
     >
       <Image
@@ -419,15 +418,12 @@ export const TimelineItemCard: React.FC<{
         onPress={onToggle}
         style={{
           flex: 1,
-          backgroundColor: c.bgElevated,
           borderRadius: tokens.radii.md,
-          borderWidth: 1,
-          borderColor: c.border,
           padding: s.sm,
           marginBottom: s.sm,
           opacity: item.completed ? 0.65 : 1,
           gap: 3,
-          ...shadowStyle(tokens.shadows.sm),
+          ...surfaceCardStyle(tokens),
         }}
       >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -783,5 +779,209 @@ export const ErrorState: React.FC<{
       <Text style={{ fontSize: tokens.fonts.sizes.xs, color: c.textDim, textAlign: 'center' }}>{description}</Text>
       {onRetry ? <RNButton title="Try Again" variant="secondary" size="sm" onPress={onRetry} /> : null}
     </View>
+  );
+};
+
+/* ---------------- StyleOptionsRows ---------------- */
+export const StyleOptionsRows: React.FC = () => {
+  const { tokens, styleOptions, setStyleOptions, resetStyleOptions, isDefaultStyle } = useMobile();
+  const c = tokens.colors;
+  const s = tokens.spacing;
+
+  const groups = [
+    { key: 'surface' as const, label: 'SURFACE', value: styleOptions.surface, options: SURFACE_OPTIONS },
+    { key: 'radius' as const, label: 'RADIUS', value: styleOptions.radius, options: RADIUS_OPTIONS },
+    { key: 'density' as const, label: 'DENSITY', value: styleOptions.density, options: DENSITY_OPTIONS },
+  ];
+
+  return (
+    <View style={{ gap: s.sm }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}>
+          TOKEN STYLE PRESETS
+        </Text>
+        {!isDefaultStyle ? (
+          <Pressable onPress={resetStyleOptions}>
+            <Text
+              style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.accent }}
+            >
+              Reset
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {groups.map((group) => (
+        <View key={group.key} style={{ gap: s.xs }}>
+          <Text
+            style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.semibold, color: c.textDim }}
+          >
+            {group.label}
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: s.xs }}>
+            {group.options.map((opt) => (
+              <RNChip
+                key={opt.id}
+                label={opt.label}
+                selected={group.value === opt.id}
+                onPress={() => setStyleOptions({ [group.key]: opt.id })}
+              />
+            ))}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+};
+
+/* ---------------- ThemeStyleSheet ---------------- */
+export const ThemeStyleSheet: React.FC<{
+  visible: boolean;
+  onClose: () => void;
+}> = ({ visible, onClose }) => {
+  const { tokens, themeId, setThemeId, toggleMode, isDefaultStyle, resetStyleOptions, showToast } = useMobile();
+  const c = tokens.colors;
+  const s = tokens.spacing;
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' }}>
+        <Pressable
+          onPress={(e) => e.stopPropagation()}
+          style={{
+            width: '100%',
+            maxWidth: Platform.OS === 'web' ? 440 : undefined,
+            alignSelf: 'center',
+            backgroundColor: c.bgElevated,
+            borderTopLeftRadius: tokens.radii.xl,
+            borderTopRightRadius: tokens.radii.xl,
+            borderTopWidth: 1,
+            borderLeftWidth: Platform.OS === 'web' ? 1 : 0,
+            borderRightWidth: Platform.OS === 'web' ? 1 : 0,
+            borderColor: c.borderStrong,
+            padding: s.lg,
+            gap: s.md,
+            maxHeight: '85%',
+            ...shadowStyle(tokens.shadows.lg),
+          }}
+        >
+          <View style={{ alignItems: 'center' }}>
+            <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: c.borderStrong }} />
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={{ fontSize: tokens.fonts.sizes.lg, fontWeight: tokens.fonts.weights.bold, color: c.text }}>
+              Theme &amp; Style
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: s.xs }}>
+              <Pressable
+                onPress={toggleMode}
+                accessibilityLabel="Toggle light and dark mode"
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: tokens.radii.pill,
+                  backgroundColor: c.surface,
+                  borderWidth: 1,
+                  borderColor: c.border,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Icon name={tokens.mode === 'light' ? 'moon' : 'sun'} size={16} color={c.text} />
+              </Pressable>
+              <Pressable onPress={onClose} accessibilityLabel="Close theme picker">
+                <Icon name="close" size={18} color={c.textDim} />
+              </Pressable>
+            </View>
+          </View>
+
+          <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: s.md }}>
+            <View style={{ gap: s.xs }}>
+              <Text
+                style={{ fontSize: tokens.fonts.sizes.xs, fontWeight: tokens.fonts.weights.bold, color: c.textDim }}
+              >
+                THEMES ({THEME_LIST.length})
+              </Text>
+              <View style={{ gap: s.xs }}>
+                {THEME_LIST.map((t) => {
+                  const active = themeId === t.id;
+                  return (
+                    <Pressable
+                      key={t.id}
+                      onPress={() => {
+                        setThemeId(t.id);
+                        showToast('info', `Theme: ${t.name}`, `${t.mode.toUpperCase()} mode active`);
+                      }}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        paddingVertical: s.xs,
+                        paddingHorizontal: s.sm,
+                        borderRadius: tokens.radii.md,
+                        backgroundColor: active ? c.accentSoft : c.surface,
+                        borderWidth: 1,
+                        borderColor: active ? c.accent : c.border,
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: s.sm }}>
+                        <View style={{ flexDirection: 'row', gap: 3 }}>
+                          <View
+                            style={{
+                              width: 14,
+                              height: 14,
+                              borderRadius: 7,
+                              backgroundColor: t.colors.bg,
+                              borderWidth: 1,
+                              borderColor: c.borderStrong,
+                            }}
+                          />
+                          <View
+                            style={{
+                              width: 14,
+                              height: 14,
+                              borderRadius: 7,
+                              backgroundColor: t.colors.accent,
+                              borderWidth: 1,
+                              borderColor: c.borderStrong,
+                            }}
+                          />
+                        </View>
+                        <View>
+                          <Text
+                            style={{
+                              fontSize: tokens.fonts.sizes.sm,
+                              fontWeight: tokens.fonts.weights.semibold,
+                              color: c.text,
+                            }}
+                          >
+                            {t.name}
+                          </Text>
+                          <Text style={{ fontSize: 10, color: c.textDim, textTransform: 'uppercase' }}>{t.mode}</Text>
+                        </View>
+                      </View>
+                      {active ? <Icon name="check" size={16} color={c.accent} /> : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+
+            <View style={{ height: 1, backgroundColor: c.border }} />
+
+            <StyleOptionsRows />
+          </ScrollView>
+
+          <View style={{ flexDirection: 'row', gap: s.xs, justifyContent: 'space-between', alignItems: 'center' }}>
+            {!isDefaultStyle ? (
+              <RNButton title="Reset Style" variant="ghost" size="sm" onPress={resetStyleOptions} />
+            ) : (
+              <View />
+            )}
+            <RNButton title="Done" variant="primary" size="sm" onPress={onClose} />
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 };

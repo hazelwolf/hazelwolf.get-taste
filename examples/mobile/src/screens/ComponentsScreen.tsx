@@ -11,6 +11,7 @@ import {
   RNChip,
   RNInput,
   RNModal,
+  StyleOptionsRows,
   TripCard,
 } from '../components/UI';
 import { useMobile } from '../context/MobileContext';
@@ -55,6 +56,8 @@ export const ComponentsScreen: React.FC = () => {
               <RNChip key={t.id} label={t.name} selected={themeId === t.id} onPress={() => setThemeId(t.id)} />
             ))}
           </ScrollView>
+          <View style={{ height: 1, backgroundColor: c.border, marginVertical: s.xs }} />
+          <StyleOptionsRows />
         </View>
 
         {/* Buttons */}

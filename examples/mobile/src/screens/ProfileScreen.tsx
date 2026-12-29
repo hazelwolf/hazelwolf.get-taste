@@ -2,8 +2,8 @@ import { THEME_LIST } from '@wayfarer/shared';
 import type React from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { Icon } from '../components/Icons';
-import { RNButton } from '../components/UI';
-import { useMobile } from '../context/MobileContext';
+import { RNButton, StyleOptionsRows } from '../components/UI';
+import { surfaceCardStyle, useMobile } from '../context/MobileContext';
 
 export const ProfileScreen: React.FC = () => {
   const { tokens, themeId, setThemeId, toggleMode, user, isSignedIn, signOut, push, replayOnboarding, showToast } =
@@ -25,9 +25,7 @@ export const ProfileScreen: React.FC = () => {
           gap: s.sm,
           padding: s.md,
           borderRadius: tokens.radii.lg,
-          backgroundColor: c.bgElevated,
-          borderWidth: 1,
-          borderColor: c.borderFrost,
+          ...surfaceCardStyle(tokens),
         }}
       >
         <View
@@ -62,9 +60,7 @@ export const ProfileScreen: React.FC = () => {
           justifyContent: 'space-between',
           padding: s.md,
           borderRadius: tokens.radii.md,
-          backgroundColor: c.bgElevated,
-          borderWidth: 1,
-          borderColor: c.border,
+          ...surfaceCardStyle(tokens),
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: s.xs }}>
@@ -138,6 +134,17 @@ export const ProfileScreen: React.FC = () => {
             </Pressable>
           ))}
         </View>
+      </View>
+
+      {/* Token Style Presets */}
+      <View
+        style={{
+          padding: s.md,
+          borderRadius: tokens.radii.lg,
+          ...surfaceCardStyle(tokens),
+        }}
+      >
+        <StyleOptionsRows />
       </View>
 
       {/* Actions */}
